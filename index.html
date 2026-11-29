@@ -149,6 +149,13 @@ table.grid-t td .dim{display:block;font-weight:400}
   <section><div class="kpis" id="m-kpis"></div></section>
 
   <section>
+    <h2>Reach out this week</h2><div class="h2-rule"></div>
+    <p class="sub">Families most likely to leave or who need a nudge: commitment ending in the next 3 weeks, not on the schedule lately, sessions dropping, a failed card, or a cancellation already scheduled. <b>Sessions</b> come from the CoachIQ calendar (coaches don't check kids in, so a session that stayed booked counts). Tap <b>Text</b> for a ready-to-send message, then tick <b>Done</b>.</p>
+    <div class="tools"><select id="ro-f"><option value="todo">Not contacted in 14 days</option><option value="all">Everyone on the list</option></select><span class="hint" id="ro-sum"></span></div>
+    <div class="tw"><table id="reachout"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
     <h2>Renewal radar</h2><div class="h2-rule"></div>
     <p class="sub">Members whose 3/6/12-month commitment ends soon. Most cancellations happen right here, so reach out 2-3 weeks before. "At stake" is one more term at their current monthly value.</p>
     <div class="tools"><div class="seg" id="radar-win"><button data-d="30" class="on">30 days</button><button data-d="60">60 days</button><button data-d="90">90 days</button></div><span class="hint" id="radar-sum"></span></div>
@@ -173,6 +180,19 @@ table.grid-t td .dim{display:block;font-weight:400}
       <div class="card"><h3>Signups and cancels by month</h3><div class="chart"><canvas id="c-mem"></canvas></div></div>
       <div class="card"><h3>Plan mix (active members)</h3><div id="mix"></div></div>
     </div>
+  </section>
+
+  <section>
+    <h2>Grow what you have</h2><div class="h2-rule"></div>
+    <p class="sub">The cheapest new revenue is from families already here. <b>More kids</b> = the family has more players on file than memberships. <b>Private upgrade</b> = engaged group families (6+ months, coming every week). <b>Upfront switch</b> = long-time monthly payers who'd save 10% by paying the term upfront (and you get the cash now).</p>
+    <div class="tools"><div class="seg" id="up-k"><button data-k="kids" class="on">More kids</button><button data-k="private">Private upgrade</button><button data-k="upfront">Upfront switch</button></div><span class="hint" id="up-sum"></span></div>
+    <div class="tw"><table id="upsell"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Where did they come from?</h2><div class="h2-rule"></div>
+    <p class="sub">Families who joined in the last 6 months that couldn't be matched to a lead source. Pick one and it's used everywhere (ads payback, join rates, goals).</p>
+    <div class="tw"><table id="nosrc"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section>
@@ -216,6 +236,12 @@ table.grid-t td .dim{display:block;font-weight:400}
     <p class="sub">Group, private and hybrid are memberships. Rentals are Stripe charges with "Rental" in the description. "Other" is one-offs not yet labelled (see the Unsorted tab). Refunds come out in the month they happened.</p>
     <div class="tw"><table id="r-table"><thead></thead><tbody></tbody></table></div>
   </section>
+  <section>
+    <h2>Where money leaks</h2><div class="h2-rule"></div>
+    <p class="sub">What current members pay vs today's list price for their program and term (private $400/$360/$330, group $265/$225/$199 a month for 3/6/12 months). Upfront plans are 10% off by design; coupons and old pricing are the part worth looking at. Card fees are what Stripe/merchant processing cost you per QuickBooks.</p>
+    <div class="kpis" id="lk-kpis" style="margin-bottom:16px"></div>
+    <div class="tw"><table id="leak"><thead></thead><tbody></tbody></table></div>
+  </section>
 </div>
 
 <!-- ============ EXPENSES ============ -->
@@ -244,6 +270,10 @@ table.grid-t td .dim{display:block;font-weight:400}
     <div class="tools"><input id="x-search" placeholder="Search vendor or memo" style="min-width:220px"><select id="x-cat"><option value="">All categories</option></select><select id="x-month"><option value="">All months</option></select><span class="hint" id="x-count"></span></div>
     <div class="tw tall"><table id="x-tx"><thead></thead><tbody></tbody></table></div>
   </section>
+  <section><div class="grid2">
+    <div class="card"><h3>Questions for Jody</h3><p class="hint" style="margin:-6px 0 8px">Lines QuickBooks parked in "Ask Futbol Factory" or left uncategorised. Answer these and the numbers get sharper.</p><div id="x-ask"></div></div>
+    <div class="card"><h3>Recurring bills</h3><p class="hint" style="margin:-6px 0 8px">Vendors charging you 3+ times in the last 6 months. Red = the latest charge is 8%+ above usual. Cancel what you don't use.</p><div class="tw" style="border:0"><table id="x-recur" style="min-width:0"><thead></thead><tbody></tbody></table></div></div>
+  </div></section>
   <section>
     <h2>Categories</h2><div class="h2-rule"></div>
     <p class="sub">How each QuickBooks account is grouped on this dashboard. Change any of them and it's saved; the nightly sync never overwrites your choice. Totals regroup on the next refresh.</p>
@@ -309,6 +339,10 @@ table.grid-t td .dim{display:block;font-weight:400}
 <div class="tab" id="t-forecast" hidden>
   <div class="tools" id="f-toggles"></div>
   <section><div class="kpis" id="f-kpis"></div></section>
+  <section><div class="grid2">
+    <div class="card"><h3>What if: hire a coach</h3><div id="sim-hire" class="sim"></div></div>
+    <div class="card"><h3>What if: change prices</h3><div id="sim-price" class="sim"></div></div>
+  </div></section>
   <section><div class="card"><h3>Next 12 months: money in, money out, cash in the bank</h3><div class="chart" style="height:340px"><canvas id="c-fc"></canvas></div></div></section>
   <section>
     <div class="tw"><table id="f-table"><thead></thead><tbody></tbody></table></div>
@@ -383,6 +417,47 @@ const invOpen = () => (D.openInvoices || []).filter(r => !/factory 5|factory fiv
 const invSum = (b) => sum(invOpen().filter(r => invBucket(r) === b), "amount_remaining");
 const invN = (b) => invOpen().filter(r => invBucket(r) === b).length;
 const isOneTime = (r) => r.cost_type === "one_time";
+// ---- outreach helpers
+const noteOf = (cid) => (D.notes || []).find(n => n.customer_id === cid) || {};
+const contactedLately = (cid) => { const c = noteOf(cid).contacted_at; return c && c.slice(0,10) >= addDays(todayStr, -14); };
+const firstOf = (r) => ((r.name || "").trim().split(/\s+/)[0]) || "there";
+const kidsOf = (r) => (r.players || "").split(/,|&|\band\b/).map(x => x.trim().split(/\s+/)[0]).filter(Boolean);
+const kidTxt = (r) => { const k = kidsOf(r); return k.length ? k.join(" and ") : "your player"; };
+function outreachKind(r){
+  if (num(r.past_due) > 0) return "card";
+  if (r.status === "ending") return "ending";
+  if (/no session|dropped|cancelled/.test(r.risk_reasons || "")) return "quiet";
+  return "renewal";
+}
+function draftText(r, kind){
+  const f = firstOf(r), k = kidTxt(r);
+  return ({
+    renewal: `Hi ${f}, it's John from Futbol Factory. ${k}'s ${r.term_months}-month commitment wraps up ${dLabel(r.commitment_end)}. We've loved having ${k} with us. Want me to keep the same day and time going? Happy to answer any questions.`,
+    quiet:   `Hi ${f}, John from Futbol Factory. We haven't seen ${k} on the schedule the last couple of weeks. Everything okay? I can get a session booked this week if you'd like.`,
+    card:    `Hi ${f}, John from Futbol Factory. The card on file didn't go through for ${k}'s membership. Could you update it in the app when you get a chance? Thank you!`,
+    ending:  `Hi ${f}, John from Futbol Factory. I saw ${k}'s membership is set to end. Before it does, is there anything we could change (day, time, coach, plan) that would make it work? Either way, thank you for training with us.`,
+  })[kind];
+}
+const sessCell = (r) => r.last_session || r.next_session ? `<b>${num(r.sessions_30d)}</b> <span class="dim">in 30d</span><br><span class="dim">last ${dLabel(r.last_session)}${r.next_session ? " · next " + dLabel(r.next_session) : ""}</span>` : '<span class="dim">none on calendar</span>';
+const riskChip = (r) => r.risk_score == null ? "" : `<span class="chip ${r.risk_score >= 5 ? "bad" : r.risk_score >= 3 ? "warn" : "ok"}" title="${esc(r.risk_reasons || "")}">${r.risk_score}</span>`;
+function wireOutreach(scope){
+  scope.querySelectorAll("button.txt").forEach(b => b.onclick = async () => {
+    const t = b.dataset.text;
+    try { await navigator.clipboard.writeText(t); b.textContent = "Copied ✓"; } catch(e) { prompt("Copy this text:", t); }
+  });
+  scope.querySelectorAll("input.done").forEach(c => c.onchange = async () => {
+    c.disabled = true;
+    try { await api("POST", { action:"contacted", customer_id: c.dataset.cid, kind: c.dataset.kind, done: c.checked });
+      const n = noteOf(c.dataset.cid); if (n.customer_id) { n.contacted_at = c.checked ? new Date().toISOString() : null; } else D.notes.push({ customer_id: c.dataset.cid, contacted_at: c.checked ? new Date().toISOString() : null }); }
+    catch(e) { alert("Couldn't save: " + e.message); c.checked = !c.checked; }
+    c.disabled = false;
+  });
+}
+const outreachCells = (r, kind) => {
+  const t = draftText(r, kind), n = noteOf(r.customer_id);
+  return `<button class="btn txt" style="padding:5px 10px" data-text="${esc(t)}">Text</button>${r.phone ? ` <a class="dim" href="sms:${esc(r.phone)}&body=${encodeURIComponent(t)}">open</a>` : ""}`;
+};
+const doneCell = (r, kind) => { const n = noteOf(r.customer_id); return `<label style="white-space:nowrap"><input type="checkbox" class="done" data-cid="${esc(r.customer_id)}" data-kind="${kind}" ${contactedLately(r.customer_id) ? "checked" : ""}> ${n.contacted_at ? '<span class="dim">' + dLabel(n.contacted_at) + "</span>" : ""}</label>`; };
 
 // ---------------------------------------------------------------- auth
 function showLogin(msg){ $("#login").hidden = false; $("#app").hidden = true; $("#login-err").textContent = msg || ""; }
@@ -560,6 +635,26 @@ function renderMembers(live){
   ];
   $("#m-kpis").innerHTML = k.map(([l,v,s,c]) => `<div class="kpi ${c}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s}</div></div>`).join("");
 
+  // reach out this week
+  const ro = live.filter(m => num(m.risk_score) >= 4 || num(m.past_due) > 0 || (m.commitment_end && m.commitment_end <= addDays(todayStr, 21)))
+    .map(m => ({ ...m, kind: outreachKind(m) }));
+  const drawRo = () => {
+    const rows = $("#ro-f").value === "todo" ? ro.filter(m => !contactedLately(m.customer_id)) : ro;
+    $("#ro-sum").textContent = `${rows.length} families · ${fmt$(sum(rows, "monthly_value"))}/mo`;
+    table("#reachout", rows, [
+      { k:"risk_score", l:"Risk", n:true, f: riskChip },
+      { k:"name", l:"Family", f: r => who(r) + (r.players ? `<br><span class="dim">⚽ ${esc(r.players)}</span>` : ""), cls:"name" },
+      { k:"risk_reasons", l:"Why", f: r => `<span class="dim">${esc(r.risk_reasons || (r.commitment_end ? "term ends " + dLabel(r.commitment_end) : ""))}</span>` },
+      { k:"sessions_30d", l:"Sessions", n:true, f: sessCell },
+      { k:"monthly_value", l:"Monthly", n:true, f: r => fmt$(r.monthly_value) },
+      { k:"phone", l:"Phone", f: r => esc(r.phone || "—") },
+      { k:"kind", l:"Text", f: r => outreachCells(r, r.kind) },
+      { k:"done", l:"Done", v: r => contactedLately(r.customer_id) ? 1 : 0, f: r => doneCell(r, r.kind) },
+    ], { sort:"risk_score", dir:-1, empty:"Nobody needs a nudge right now." });
+    wireOutreach($("#reachout"));
+  };
+  $("#ro-f").onchange = drawRo; drawRo();
+
   // renewal radar
   const radar = (days) => {
     const rows = live.filter(m => m.commitment_end && m.commitment_end <= addDays(todayStr, days)).map(m => ({ ...m, at_stake: num(m.monthly_value) * (m.term_months || 3) }));
@@ -572,8 +667,12 @@ function renderMembers(live){
       { k:"tenure_months", l:"Tenure", n:true, f: r => `${r.tenure_months} mo` },
       { k:"monthly_value", l:"Monthly", n:true, f: r => fmt$(r.monthly_value) },
       { k:"at_stake", l:"At stake", n:true, f: r => fmt$(r.at_stake) },
+      { k:"sessions_30d", l:"Sessions", n:true, f: sessCell },
       { k:"phone", l:"Phone", f: r => esc(r.phone || "—") },
+      { k:"txt", l:"Text", f: r => outreachCells(r, "renewal") },
+      { k:"done", l:"Done", v: r => contactedLately(r.customer_id) ? 1 : 0, f: r => doneCell(r, "renewal") },
     ], { sort:"commitment_end", dir:1, empty:"No commitments ending in this window." });
+    wireOutreach($("#radar"));
   };
   radar(30); seg("#radar-win", (ds) => radar(+ds.d));
 
@@ -597,6 +696,8 @@ function renderMembers(live){
     { k:"plan_name", l:"Plan", f: r => `${plan(r.plan_name)}<br><span class="dim">${famName(r.product_family)} · ${r.term_months}-mo · ${r.cadence}${r.coupon ? " · " + esc(r.coupon) : ""}</span>` },
     { k:"first_joined", l:"Joined", f: r => dLabel(r.first_joined) + (r.won_back ? ' <span class="chip mute">returned</span>' : "") },
     { k:"tenure_months", l:"Tenure", n:true, f: r => `${r.tenure_months} mo` },
+    { k:"sessions_30d", l:"Sessions", n:true, f: sessCell },
+    { k:"risk_score", l:"Risk", n:true, f: riskChip },
     { k:"monthly_value", l:"Monthly", n:true, f: r => fmt$(r.monthly_value) },
     { k:"paid_to_date", l:"Paid to date", n:true, f: r => fmt$(r.paid_to_date) },
     { k:"remaining_contract", l:"Remaining", n:true, f: r => fmt$(r.remaining_contract) },
@@ -611,11 +712,48 @@ function renderMembers(live){
     const rows = pool.filter(m => !q || (m.name||"").toLowerCase().includes(q) || (m.email||"").toLowerCase().includes(q));
     $("#m-count").textContent = `${totalMs(rows)} memberships · ${rows.length} families · ${fmt$(sum(rows,"monthly_value"))}/mo`;
     table("#active", rows, cols, { sort:"monthly_value", dir:-1,
-      total: rs => `<tr class="tot"><td>Total (${rs.length} families)</td><td class="n">${totalMs(rs)}</td><td colspan="4"></td><td class="n">${fmt$(sum(rs,"monthly_value"))}</td><td class="n">${fmt$(sum(rs,"paid_to_date"))}</td><td class="n">${fmt$(sum(rs,"remaining_contract"))}</td><td class="n">${fmt$(sum(rs,"projected_lifetime"))}</td><td colspan="3"></td></tr>` });
+      total: rs => `<tr class="tot"><td>Total (${rs.length} families)</td><td class="n">${totalMs(rs)}</td><td colspan="6"></td><td class="n">${fmt$(sum(rs,"monthly_value"))}</td><td class="n">${fmt$(sum(rs,"paid_to_date"))}</td><td class="n">${fmt$(sum(rs,"remaining_contract"))}</td><td class="n">${fmt$(sum(rs,"projected_lifetime"))}</td><td colspan="3"></td></tr>` });
   };
   $("#m-search").oninput = drawActive; $("#m-status").onchange = drawActive; drawActive();
 
   memChart("c-mem", 24);
+
+  // grow what you have
+  const nKids = (r) => kidsOf(r).length;
+  const UP = {
+    kids: live.filter(r => nKids(r) > msOf(r)).map(r => ({ ...r, why: `${nKids(r)} players on file, ${msOf(r)} membership${msOf(r) > 1 ? "s" : ""}`, gain: num(r.monthly_value) / Math.max(1, msOf(r)) * (nKids(r) - msOf(r)) })),
+    private: live.filter(r => r.product_family === "group" && num(r.tenure_months) >= 6 && num(r.sessions_30d) >= 4).map(r => ({ ...r, why: `group ${r.tenure_months} mo, ${r.sessions_30d} sessions last 30 days`, gain: Math.max(0, ({3:400,6:360,12:330}[r.term_months] || 360) - num(r.monthly_value)) })),
+    upfront: live.filter(r => r.cadence !== "upfront" && num(r.tenure_months) >= 6).map(r => ({ ...r, why: `monthly for ${r.tenure_months} mo; upfront for ${r.term_months} mo saves them ${fmt$(num(r.monthly_value) * (r.term_months || 3) * 0.1)}`, gain: num(r.monthly_value) * (r.term_months || 3) * 0.9 })),
+  };
+  const upLbl = { kids:"Extra $/mo if each kid joins", private:"Extra $/mo as private", upfront:"Cash now if they switch" };
+  const drawUp = (k) => {
+    const rows = UP[k];
+    $("#up-sum").textContent = `${rows.length} families · ${fmt$(sum(rows, "gain"))} ${k === "upfront" ? "cash up front" : "a month"}`;
+    table("#upsell", rows, [
+      { k:"name", l:"Family", f: r => who(r) + (r.players ? `<br><span class="dim">⚽ ${esc(r.players)}</span>` : ""), cls:"name" },
+      { k:"why", l:"Why them", f: r => `<span class="dim">${esc(r.why)}</span>` },
+      { k:"plan_name", l:"Now", f: r => `${plan(r.plan_name)}<br><span class="dim">${fmt$(r.monthly_value)}/mo</span>` },
+      { k:"gain", l: upLbl[k], n:true, f: r => `<b>${fmt$(r.gain)}</b>` },
+      { k:"phone", l:"Phone", f: r => esc(r.phone || "—") },
+    ], { sort:"gain", dir:-1, empty:"Nobody fits this one right now." });
+  };
+  seg("#up-k", (ds) => drawUp(ds.k)); drawUp("kids");
+
+  // where did they come from
+  const SRC = ["paid ad","website","referral","existing family (sibling / returning)","phone call","walk-in / saw the facility","camp or clinic","social media (not an ad)","event / school","other"];
+  const nosrc = D.members.filter(m => m.first_joined && m.first_joined >= addDays(todayStr, -183) && (!m.lead_type || m.lead_type === "unknown" || noteOf(m.customer_id).lead_type_override));
+  table("#nosrc", nosrc, [
+    { k:"name", l:"Family", f: r => who(r) + (r.players ? `<br><span class="dim">⚽ ${esc(r.players)}</span>` : ""), cls:"name" },
+    { k:"first_joined", l:"Joined", f: r => dLabel(r.first_joined) },
+    { k:"plan_name", l:"Plan", f: r => plan(r.plan_name) },
+    { k:"lead_type", l:"Came from", f: r => `<select class="srcsel" data-cid="${esc(r.customer_id)}"><option value="">—</option>${SRC.map(x => `<option ${x === r.lead_type ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` },
+  ], { sort:"first_joined", dir:-1, empty:"Every new family has a source. 👍" });
+  document.querySelectorAll("select.srcsel").forEach(el => el.onchange = async () => {
+    el.disabled = true;
+    try { await api("POST", { action:"source", customer_id: el.dataset.cid, lead_type: el.value }); const m = D.members.find(x => x.customer_id === el.dataset.cid); if (m) m.lead_type = el.value || null; el.insertAdjacentHTML("afterend", ' <span class="chip ok">saved</span>'); }
+    catch(e) { alert("Couldn't save: " + e.message); }
+    el.disabled = false;
+  });
 
   // plan mix
   const grp = (f) => { const m = {}; live.forEach(r => { const k = f(r); m[k] = m[k] || {n:0, v:0}; m[k].n += msOf(r); m[k].v += num(r.monthly_value); }); return Object.entries(m).sort((a,b)=>b[1].n-a[1].n); };
@@ -725,6 +863,32 @@ function renderRevenue(){
   const ytd = {}; Object.entries(cash).forEach(([m,o]) => { if (m.slice(0,4) === yr) Object.entries(o).forEach(([f,v]) => ytd[f] = (ytd[f]||0) + v); });
   const g = (fs) => fs.reduce((a,f) => a + (ytd[f]||0), 0); const all = tot(ytd);
   const k = [["Total, " + yr, g(Object.keys(ytd))], ["Memberships", g(["group","private","hybrid","membership","online"])], ["Trials", g(["trial"])], ["Camps + clinics", g(["camp","clinic"])], ["Session packs", g(["session"])], ["Rentals", g(["rental"])], ["Futsal", g(["futsal"])], ["Other / unsorted", g(["other","freeze"])]];
+  // where money leaks
+  const LIST = { private: {3:400,6:360,12:330}, group: {3:265,6:225,12:199} };
+  const liveM = D.members.filter(m => m.status === "active" || m.status === "ending");
+  const lk = liveM.filter(m => LIST[m.product_family]).map(m => {
+    const half = /2x per month|twice a month|bi-?weekly|every other/i.test(m.plan_name || "") ? 0.5 : 1;   // twice-a-month plans are half the sessions
+    const list = (LIST[m.product_family][m.term_months] || LIST[m.product_family][3]) * msOf(m) * half;
+    const fair = m.cadence === "upfront" ? list * 0.9 : list;
+    const gap = Math.max(0, fair - num(m.monthly_value));
+    return { ...m, list, gap, upfront: list - fair, kind: gap < 1 ? "list price" : m.coupon ? "coupon" : "old pricing / other" };
+  });
+  const l3 = lastFull(3), fees = l3.reduce((a,mm) => a + D.expenses.filter(r => r.month === mm && r.category === "Card & bank fees").reduce((x,r) => x + num(r.amount), 0), 0) / (l3.length || 1);
+  const incL = l3.reduce((a,mm) => a + num(incomeByMonth().inc[mm]), 0) / (l3.length || 1);
+  $("#lk-kpis").innerHTML = [
+    ["Coupons + old pricing", fmt$(sum(lk.filter(r => r.kind !== "list price"), "gap")) + "/mo", `${lk.filter(r => r.kind !== "list price").length} families below today's price`, "warn"],
+    ["Upfront discounts", fmt$(sum(lk, "upfront")) + "/mo", `${lk.filter(r => r.upfront > 0).length} families (10% for paying up front)`, ""],
+    ["Card fees", fmt$(fees) + "/mo", `${pct(fees, incL)} of money in (avg ${l3.map(mLabel).join(", ")})`, ""],
+  ].map(([l,v,s2,c]) => `<div class="kpi ${c}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s2}</div></div>`).join("");
+  table("#leak", lk.filter(r => r.kind !== "list price"), [
+    { k:"name", l:"Family", f: who, cls:"name" },
+    { k:"plan_name", l:"Plan", f: r => `${plan(r.plan_name)}<br><span class="dim">${famName(r.product_family)} · ${r.term_months}-mo · ${r.cadence}${r.coupon ? " · " + esc(r.coupon) : ""}</span>` },
+    { k:"kind", l:"Why", f: r => esc(r.kind) },
+    { k:"monthly_value", l:"Pays /mo", n:true, f: r => fmt$(r.monthly_value) },
+    { k:"list", l:"Today's price", n:true, f: r => fmt$(r.cadence === "upfront" ? r.list * 0.9 : r.list) },
+    { k:"gap", l:"Gap /mo", n:true, f: r => `<b>${fmt$(r.gap)}</b>` },
+    { k:"commitment_end", l:"Term ends", f: r => dLabel(r.commitment_end) },
+  ], { sort:"gap", dir:-1, empty:"Everyone pays today's price.", total: rs => `<tr class="tot"><td colspan="5">Total a month</td><td class="n">${fmt$(sum(rs,"gap"))}</td><td></td></tr>` });
   $("#r-kpis").innerHTML = k.map(([l,v]) => `<div class="kpi"><p class="kpi-l">${l}</p><div class="kpi-v">${fmtK(v)}</div><div class="kpi-s">${l.startsWith("Total") ? "cash collected YTD" : pct(v, all) + " of total"}</div></div>`).join("");
 }
 
@@ -756,28 +920,36 @@ function forecast(on){
   const rate = Number(D.settings?.tax_rate ?? 0.25);
   const evAmt = (e, m) => { const k = monthsDiff(e.start_month, m); if (k < 0 || !e.active) return 0; if (e.months && k >= e.months) return 0; return num(e.amount) + num(e.step) * k; };
   let cash = cashToday().total, taxAccrued = 0;
+  const sim = D.settings?.sim || {}, H = sim.hire || {}, P = sim.price || {};
   return D.forecastBase.map((fb, i) => {
     const m = fb.month, f = i === 0 ? rf : 1;
+    // what-ifs: a new coach (cost from the start month; adds families at a steady pace up to a cap)
+    // and a price change (current + new members pay more, minus the extra families you'd lose)
+    const hk = H.on && H.start ? monthsDiff(H.start, m) : -1;
+    const hireOut = hk >= 0 ? num(H.cost) * f : 0;
+    const hireIn = hk >= 0 ? Math.min(num(H.per_month) * (hk + 1), num(H.max) || 1e9) * num(H.price) * f : 0;
+    const pk = P.on && P.start ? monthsDiff(P.start, m) : -1;
+    const pMul = pk >= 0 ? (1 + num(P.pct) / 100) * (1 - num(P.churn) / 100) : 1;
     const evs = D.events.filter(e => on.has(e.scenario));
     const evIn = evs.filter(e => e.direction === "in").reduce((a,e) => a + evAmt(e, m), 0);
     // recurring money in (e.g. Franklin memberships) is operating income: it needs coaches like any other income.
     // one-offs (loan proceeds, owner injection) aren't.
     const opIn = evs.filter(e => e.direction === "in" && !e.months).reduce((a,e) => a + evAmt(e, m), 0);
     const evOut = evs.filter(e => e.direction === "out").reduce((a,e) => a + evAmt(e, m), 0);
-    const memb = num(fb.members_income), neu = on.has("signups") ? num(fb.new_members_income) : 0, other = num(fb.other_income) * f;
-    const income = memb + neu + other;
-    const costs = (fixed + variable * (baseInc ? Math.min(3, ((income + opIn) / f) / baseInc) : 1)) * f;
+    const memb = num(fb.members_income) * pMul, neu = (on.has("signups") ? num(fb.new_members_income) : 0) * pMul, other = num(fb.other_income) * f;
+    const income = memb + neu + other + hireIn;
+    const costs = (fixed + variable * (baseInc ? Math.min(3, ((income - hireIn + opIn) / f) / baseInc) : 1)) * f;   // the hire's own cost is set below
     const extra = num(fb.other_income) * f * extraShare;
     const own = salary * f + extra;
-    const profitPreGP = income + opIn - costs - salary * f;   // salaries are taxed through payroll; the set-aside covers profit incl. extras   // one-off items (loan proceeds etc.) aren't profit
+    const profitPreGP = income + opIn - costs - hireOut - salary * f;   // salaries are taxed through payroll; the set-aside covers profit incl. extras   // one-off items (loan proceeds etc.) aren't profit
     taxAccrued += Math.max(0, profitPreGP) * rate;
     let taxPaid = 0; const mm = +m.slice(5,7);
     // quarterly estimated tax: the amount Jody actually has you pay (setting tax_quarterly), else the rule-of-thumb accrual
     const fixedQ = D.settings?.tax_quarterly != null && D.settings.tax_quarterly !== "" ? num(D.settings.tax_quarterly) : null;
     if (on.has("taxes") && [1,4,6,9].includes(mm)) { taxPaid = fixedQ ?? taxAccrued; taxAccrued = 0; }
-    const net = income + evIn - costs - own - evOut - taxPaid;
+    const net = income + evIn - costs - own - evOut - hireOut - taxPaid;
     cash += net;
-    return { month: m, memb, neu, other, evIn, costs, own, extra, evOut, taxPaid, setAside: Math.max(0, profitPreGP) * rate, net, cash, partial: i === 0 };
+    return { month: m, memb, neu: neu + hireIn, other, evIn, costs: costs + hireOut, own, extra, evOut, taxPaid, hireIn, hireOut, setAside: Math.max(0, profitPreGP) * rate, net, cash, partial: i === 0 };
   });
 }
 // Cash today. Real Futbol Factory bank accounts only (not QuickBooks' "Stripe Clearing" holding account,
@@ -815,9 +987,31 @@ function renderForecast(){
     api("POST", { action:"setting", key:"scenarios_on", value:[...on] }).catch(() => {});
   });
   const F = forecast(on);
+  const F_PREVIEW = () => F;
   $("#f-toggles").insertAdjacentHTML("beforeend", `<label class="chip mute" style="padding:7px 10px">Owner extras: <input type="number" id="f-xshare" min="0" max="100" step="5" value="${Math.round((forecast.meta?.extraShare ?? 0) * 100)}" style="width:56px;margin:0 4px"> % of camp/futsal income</label>`);
   $("#f-xshare").onchange = (e) => { const v = Number(e.target.value); if (!(v >= 0 && v <= 100)) return; D.settings.owner_extra_share = v / 100; renderForecast();
     api("POST", { action:"setting", key:"owner_extra_share", value: v / 100 }).catch(err => alert("Couldn't save: " + err.message)); };
+  // what-if editors
+  const sim = D.settings.sim || (D.settings.sim = {});
+  const H = sim.hire || (sim.hire = { on:false, cost:3000, start: monthsBack(0).length ? addDays(curMonth, 32).slice(0,7) + "-01" : curMonth, per_month:2, max:20, price:240 });
+  const P = sim.price || (sim.price = { on:false, pct:5, start: addDays(curMonth, 32).slice(0,7) + "-01", churn:2 });
+  const inp = (grp, k, lbl, attrs) => `<label class="hint" style="display:flex;justify-content:space-between;gap:10px;margin:6px 0">${lbl}<input data-g="${grp}" data-k="${k}" ${attrs} value="${esc(k === "start" ? String(sim[grp][k]).slice(0,7) : sim[grp][k])}" style="width:110px;text-align:right"></label>`;
+  $("#sim-hire").innerHTML = `<label class="chip ${H.on ? "ok" : "mute"}" style="cursor:pointer;padding:6px 10px"><input type="checkbox" data-g="hire" data-k="on" ${H.on ? "checked" : ""}> Include in forecast</label>` +
+    inp("hire","cost","Cost per month ($)",'type="number" step="100"') + inp("hire","start","Starts",'type="month"') + inp("hire","per_month","New families they let you add per month",'type="number" step="1"') +
+    inp("hire","max","Most families they can take",'type="number" step="1"') + inp("hire","price","$ per family per month",'type="number" step="5"') +
+    `<p class="hint" id="sim-hire-out"></p>`;
+  $("#sim-price").innerHTML = `<label class="chip ${P.on ? "ok" : "mute"}" style="cursor:pointer;padding:6px 10px"><input type="checkbox" data-g="price" data-k="on" ${P.on ? "checked" : ""}> Include in forecast</label>` +
+    inp("price","pct","Price change (%)",'type="number" step="1"') + inp("price","start","From",'type="month"') + inp("price","churn","Extra families lost (% of revenue)",'type="number" step="1"') +
+    `<p class="hint" id="sim-price-out"></p>`;
+  document.querySelectorAll(".sim input").forEach(el => el.onchange = () => {
+    const g = el.dataset.g, k = el.dataset.k;
+    sim[g][k] = k === "on" ? el.checked : k === "start" ? el.value + "-01" : Number(el.value);
+    renderForecast(); api("POST", { action:"setting", key:"sim", value: sim }).catch(e => alert("Couldn't save: " + e.message));
+  });
+  { const hFams = Math.max(0, Math.ceil(num(H.cost) / Math.max(1, num(H.price) * 0.75)));
+    $("#sim-hire-out").innerHTML = `Pays for itself at about <b>${hFams} families</b> (their fee minus ~25% other costs). ${H.on ? `In the forecast: +${fmt$(sum(F_PREVIEW(), "hireIn"))} in, −${fmt$(sum(F_PREVIEW(), "hireOut"))} out over 12 months.` : "Tick the box to see it in the numbers below."}`;
+    const mrrNow = sum(D.members.filter(m => m.status === "active" || m.status === "ending"), "monthly_value");
+    $("#sim-price-out").innerHTML = `On today's ${fmt$(mrrNow)}/mo that's about <b>${(num(P.pct) - num(P.churn) >= 0 ? "+" : "")}${fmt$(mrrNow * ((1 + num(P.pct)/100) * (1 - num(P.churn)/100) - 1))}/mo</b>. ${num(P.pct) > 0 ? `Break-even: you could lose up to ${(100 * (1 - 1/(1 + num(P.pct)/100))).toFixed(1)}% of revenue before it hurts.` : ""}`; }
   if (!F.length) { $("#f-kpis").innerHTML = '<p class="hint">Forecast inputs build nightly; check back tomorrow.</p>'; return; }
   const ct = cashToday(), start = ct.total;
   const low = F.reduce((a,r) => r.cash < a.cash ? r : a, F[0]);
@@ -1105,6 +1299,25 @@ function renderExpenses(){
     ], { sort:"txn_date", dir:-1, limit: 600 });
   };
   $("#x-search").oninput = drawTx; $("#x-cat").onchange = drawTx; $("#x-month").onchange = drawTx; drawTx();
+
+  // questions for Jody
+  const ask = tx.filter(t => /ask futbol factory|uncategori[sz]ed/i.test(t.account_name || "")).slice(0, 40);
+  $("#x-ask").innerHTML = ask.length ? `<div class="tw" style="border:0"><table style="min-width:0"><tbody>${ask.map(t => `<tr><td>${dLabel(t.txn_date)}</td><td class="name"><b>${esc(t.name || "—")}</b><br><span class="dim">${esc(t.memo || "")}</span></td><td class="n">${fmt$(t.amount, 2)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="hint">Nothing waiting. 👍</p>';
+  // recurring bills
+  const vkey = (t) => (t.name || (t.memo || "").replace(/[^A-Za-z ]/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ")).trim();
+  const rv = {}; tx.filter(t => t.txn_date >= addDays(todayStr, -183) && num(t.amount) > 0 && !OWNER_CATS.has(t.category) && !/payroll|wages|taxes/i.test(t.account_name || "")).forEach(t => { const k = vkey(t); if (k) (rv[k] ||= []).push(t); });
+  const rec = Object.entries(rv).map(([k, ts]) => { ts.sort((a,b) => a.txn_date < b.txn_date ? -1 : 1);
+    const amts = ts.map(t => num(t.amount)), prev = amts.slice(0,-1).sort((a,b)=>a-b), usual = prev[Math.floor(prev.length/2)] || amts[0], last = amts[amts.length-1];
+    const months = new Set(ts.map(t => t.txn_date.slice(0,7))).size;
+    const steady = prev.length >= 2 && prev[prev.length-1] - prev[0] <= 0.1 * usual;   // same amount each time = a real recurring bill
+    return { vendor: k, n: ts.length, months, usual, last, steady, lastDate: ts[ts.length-1].txn_date, perYear: sum(ts, "amount") / 6 * 12, cat: ts[0].category, up: steady && last >= usual * 1.08 && last - usual >= 10 }; })
+    .filter(r => r.n >= 3 && r.months >= 3);
+  table("#x-recur", rec, [
+    { k:"vendor", l:"Vendor", f: r => `<b>${esc(r.vendor)}</b><br><span class="dim">${esc(r.cat)}</span>`, cls:"name" },
+    { k:"usual", l:"Usual", n:true, f: r => r.steady ? fmt$(r.usual, 2) : '<span class="dim">varies</span>' },
+    { k:"last", l:"Latest", n:true, f: r => `<span class="chip ${r.up ? "bad" : "ok"}">${fmt$(r.last, 2)}</span><br><span class="dim">${dLabel(r.lastDate)}</span>` },
+    { k:"perYear", l:"Per year", n:true, f: r => fmt$(r.perYear) },
+  ], { sort:"perYear", dir:-1, limit: 40, empty:"Not enough history yet." });
 
   // category map editor
   const catChoices = [...new Set([...CAT_ORDER, ...D.categoryMap.map(m => m.category)])];
