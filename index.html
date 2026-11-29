@@ -38,6 +38,7 @@ h1{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1
 .tabs{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 24px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--ground);z-index:5;padding-top:8px}
 .tabs button{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;padding:10px 14px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+@media (max-width:760px){.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto;padding:10px 11px}}
 .tabs button .cnt{display:inline-block;margin-left:6px;background:var(--warn-soft);color:var(--warn);border-radius:2px;padding:0 5px;font-size:10.5px}
 section{margin:0 0 34px}
 h2{font-size:.92rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px}
@@ -604,6 +605,7 @@ function tabs(){
 function show(k){
   document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "t-" + k);
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === k));
+  document.querySelector(`#tabs button[data-t="${k}"]`)?.scrollIntoView({ block:"nearest", inline:"center" });
   try { localStorage.setItem("ff-fin-tab", k); } catch(e){}
   requestAnimationFrame(() => Object.values(charts).forEach(c => { if (c.canvas.offsetParent) { c.resize(); c.update("none"); } }));
 }
