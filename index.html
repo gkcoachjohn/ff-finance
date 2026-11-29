@@ -339,7 +339,7 @@ table.grid-t td .dim{display:block;font-weight:400}
   <section><h2>Stripe vs QuickBooks</h2><div class="h2-rule"></div>
     <p class="sub">Money in as Stripe sees it vs income as QuickBooks books it. A big gap means deposits not yet categorised in QuickBooks, money arriving outside Stripe, or timing (Stripe pays out a few days later).</p>
     <div class="tw"><table id="recon"><thead></thead><tbody></tbody></table></div></section>
-  <section><h2>Bank and card balances</h2><div class="h2-rule"></div><div class="tw"><table id="bal"><thead></thead><tbody></tbody></table></div></section>
+  <section><h2>Bank and card balances</h2><div class="h2-rule"></div><div class="tw"><table id="bal"><thead></thead><tbody></tbody></table></div><p class="hint" id="bal-note" style="margin-top:8px"></p></section>
   <section><h2>How the numbers are built</h2><div class="h2-rule"></div><div class="card" id="method" style="font-size:14px"></div></section>
 </div>
 
@@ -366,11 +366,23 @@ const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.get
 const mLabel = (m) => new Date(m.slice(0,7) + "-15").toLocaleDateString(undefined, {month:"short", year:"2-digit"});
 const dLabel = (s) => s ? new Date(s.slice(0,10) + "T12:00:00").toLocaleDateString(undefined, {month:"short", day:"numeric", year: s.slice(0,4) === todayStr.slice(0,4) ? undefined : "2-digit"}) : "—";
 const curMonth = todayStr.slice(0,7) + "-01";
-const FAM_LABEL = { group:"Group", private:"Private", hybrid:"Hybrid", trial:"Trials", session:"Session packs", camp:"Camps", clinic:"Clinics", rental:"Rentals", futsal:"Futsal", online:"Online", freeze:"Freeze fees", membership:"Membership (legacy)", other:"Other / unsorted" };
-const FAM_ORDER = ["group","private","hybrid","membership","trial","session","clinic","camp","rental","futsal","online","freeze","other"];
+const FAM_LABEL = { setup:"Setup fees", f5:"Factory 5 Futsal (not counted)", group:"Group", private:"Private", hybrid:"Hybrid", trial:"Trials", session:"Session packs", camp:"Camps", clinic:"Clinics", rental:"Rentals", futsal:"Futsal", online:"Online", freeze:"Freeze fees", membership:"Membership (legacy)", other:"Other / unsorted" };
+const FAM_ORDER = ["group","private","hybrid","membership","trial","session","clinic","camp","rental","futsal","online","freeze","setup","other","f5"];
 const famColor = (f) => cssVar("--s" + ((FAM_ORDER.indexOf(f) % 10) + 1));
 const REASONS = ["Moved away","Cost / money","Schedule / too busy","Other sport or season","Joined a club / team training","Lost interest","Injury","Coach fit","Distance / travel","Finished goal","Unknown"];
 let D = null;
+// Open Stripe invoices fall in three buckets: really overdue (card failed / unpaid past due date),
+// sent but not due yet (rental invoices), and dead (older than 90 days - void them in Stripe).
+function invBucket(r){
+  const made = (r.created_at || "").slice(0,10), due = (r.due_date || "").slice(0,10);
+  if (made && made < addDays(todayStr, -90)) return "dead";
+  if (due && due >= todayStr) return "upcoming";
+  return "overdue";
+}
+const invOpen = () => (D.openInvoices || []).filter(r => !/factory 5|factory five/i.test(r.description || ""));
+const invSum = (b) => sum(invOpen().filter(r => invBucket(r) === b), "amount_remaining");
+const invN = (b) => invOpen().filter(r => invBucket(r) === b).length;
+const isOneTime = (r) => r.cost_type === "one_time";
 
 // ---------------------------------------------------------------- auth
 function showLogin(msg){ $("#login").hidden = false; $("#app").hidden = true; $("#login-err").textContent = msg || ""; }
@@ -463,7 +475,9 @@ const who = (r) => `${esc(r.name || "(no name)")}${r.email ? `<br><span class="d
 function render(){
   const gen = new Date(D.generated_at);
   $("#title").textContent = TODAY.toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
-  $("#hdr").innerHTML = `Signed in as <b>${esc(D.viewer)}</b> · data rebuilt nightly · <button id="out">sign out</button> · <button id="rl">refresh</button>`;
+  const booked = D.qboIncome.filter(r => num(r.amount) > 0).map(r => r.month).sort().pop();
+  const bookedTxt = booked ? `QuickBooks done through <b>${new Date(booked.slice(0,7) + "-15").toLocaleDateString(undefined, {month:"long", year:"numeric"})}</b> (later months are Stripe estimates)` : "";
+  $("#hdr").innerHTML = `Signed in as <b>${esc(D.viewer)}</b> · ${bookedTxt} · data rebuilt nightly · <button id="out">sign out</button> · <button id="rl">refresh</button>`;
   $("#out").onclick = async () => { await sb.auth.signOut(); location.reload(); };
   $("#rl").onclick = () => load();
   tabs();
@@ -487,13 +501,13 @@ function renderOverview(live){
   const lytd = Object.entries(cash).filter(([m]) => m.slice(0,4) === String(+todayStr.slice(0,4)-1) && m.slice(5,7) <= todayStr.slice(5,7)).reduce((a,[,o]) => a + tot(o), 0);
   const mrr = sum(live, "monthly_value");
   const next30 = live.filter(m => m.next_payment_date && m.next_payment_date <= addDays(todayStr, 30));
-  const pastDue = sum(D.openInvoices, "amount_remaining");
+  const pastDue = invSum("overdue");
   const k = [
     ["Collected this month", fmt$(tot(cash[curMonth])), `${fmt$(tot(cash[lastM]))} all of last month`, ""],
     ["Year to date", fmtK(ytd), lytd ? `${ytd >= lytd ? "+" : ""}${Math.round(100*(ytd-lytd)/lytd)}% vs same point last year` : "", ""],
     ["MRR", fmt$(mrr), `${totalMs(live)} memberships · ${live.length} families`, ""],
     ["Due next 30 days", fmt$(sum(next30, "next_payment_amount")), `${next30.length} scheduled payments`, ""],
-    ["Past due", fmt$(pastDue), `${D.openInvoices.length} open invoices`, pastDue > 0 ? "warn" : ""],
+    ["Past due", fmt$(pastDue), `${invN("overdue")} failed or overdue` + (invN("upcoming") ? ` · ${fmt$(invSum("upcoming"))} sent, not due yet` : "") + (invN("dead") ? ` · ${invN("dead")} old ones to void` : ""), pastDue > 0 ? "warn" : ""],
     ["Avg member lifetime", fmt$(live.length ? sum(live,"projected_lifetime")/live.length : 0), "projected, current members", ""],
   ];
   $("#ov-kpis").innerHTML = k.map(([l,v,s,c]) => `<div class="kpi ${c}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s}</div></div>`).join("");
@@ -513,7 +527,8 @@ function renderOverview(live){
   </div><p class="hint" style="margin-top:10px">See Members → Renewal radar for names.</p>`;
   const lapsed = D.members.filter(m => m.status === "lapsed");
   const attn = [
-    pastDue > 0 && `<b>${fmt$(pastDue)}</b> past due across ${D.openInvoices.length} invoices`,
+    pastDue > 0 && `<b>${fmt$(pastDue)}</b> really overdue across ${invN("overdue")} invoices (failed cards)`,
+    invN("dead") && `<b>${invN("dead")}</b> Stripe invoices older than 90 days (${fmt$(invSum("dead"))}) should be voided in Stripe`,
     lapsed.length && `<b>${lapsed.length}</b> families lapsed in the last 45 days and could still renew: ${lapsed.slice(0,6).map(m=>esc(m.name||"?")).join(", ")}${lapsed.length>6?"…":""}`,
     D.members.filter(m => m.status === "ending").length && `<b>${D.members.filter(m => m.status === "ending").length}</b> members have a cancellation scheduled`,
     D.unsorted.length && `<b>${D.unsorted.length}</b> Stripe charges need a label (Unsorted tab)`,
@@ -563,15 +578,16 @@ function renderMembers(live){
   radar(30); seg("#radar-win", (ds) => radar(+ds.d));
 
   // past due
-  table("#pastdue", D.openInvoices, [
+  table("#pastdue", invOpen(), [
     { k:"customer_name", l:"Family", f: r => who({ name: r.customer_name, email: r.customer_email }), cls:"name" },
     { k:"amount_remaining", l:"Owed", n:true, f: r => `<b>${fmt$(r.amount_remaining, 2)}</b>` },
+    { k:"bucket", l:"Kind", v: invBucket, f: r => ({ overdue:'<span class="chip bad">overdue</span>', upcoming:`<span class="chip mute">due ${dLabel(r.due_date)}</span>`, dead:'<span class="chip warn">old: void it</span>' })[invBucket(r)] },
     { k:"created_at", l:"Invoice date", f: r => dLabel(r.created_at) },
     { k:"attempt_count", l:"Card attempts", n:true },
     { k:"next_payment_attempt", l:"Next retry", f: r => r.next_payment_attempt ? dLabel(r.next_payment_attempt) : '<span class="dim">none (needs action)</span>' },
     { k:"description", l:"What", f: r => `<span class="dim">${esc(r.description || "")}</span>` },
   ], { sort:"created_at", dir:-1, empty:"No past-due invoices. 🎉",
-       total: rows => `<tr class="tot"><td>Total</td><td class="n">${fmt$(sum(rows,"amount_remaining"),2)}</td><td colspan="4"></td></tr>` });
+       total: rows => `<tr class="tot"><td>Really overdue</td><td class="n">${fmt$(sum(rows.filter(r => invBucket(r) === "overdue"),"amount_remaining"),2)}</td><td colspan="5"><span class="dim">all open: ${fmt$(sum(rows,"amount_remaining"),2)}</span></td></tr>` });
 
   // active table
   const cols = [
@@ -712,7 +728,7 @@ function renderRevenue(){
   $("#r-kpis").innerHTML = k.map(([l,v]) => `<div class="kpi"><p class="kpi-l">${l}</p><div class="kpi-v">${fmtK(v)}</div><div class="kpi-s">${l.startsWith("Total") ? "cash collected YTD" : pct(v, all) + " of total"}</div></div>`).join("");
 }
 
-const SCEN = { base: "Base (always on)", signups: "New families at recent pace", sba: "SBA loan + build-out", franklin: "Franklin opens", taxes: "Pay estimated taxes quarterly" };
+const SCEN = { base: "Base (always on)", signups: "New families at recent pace", sba: "SBA loan (old plan items)", franklin: "Franklin sign-ups guess (SBA plan)", taxes: "Pay estimated taxes quarterly" };
 let fcOn = null;
 function scenariosOn(){
   if (!fcOn) { const saved = D.settings?.scenarios_on; fcOn = new Set(Array.isArray(saved) && saved.length > 1 ? saved : ["base", "signups", "taxes"]); fcOn.add("base"); }
@@ -756,21 +772,39 @@ function forecast(on){
     const profitPreGP = income + opIn - costs - salary * f;   // salaries are taxed through payroll; the set-aside covers profit incl. extras   // one-off items (loan proceeds etc.) aren't profit
     taxAccrued += Math.max(0, profitPreGP) * rate;
     let taxPaid = 0; const mm = +m.slice(5,7);
-    if (on.has("taxes") && [1,4,6,9].includes(mm)) { taxPaid = taxAccrued; taxAccrued = 0; }
+    // quarterly estimated tax: the amount Jody actually has you pay (setting tax_quarterly), else the rule-of-thumb accrual
+    const fixedQ = D.settings?.tax_quarterly != null && D.settings.tax_quarterly !== "" ? num(D.settings.tax_quarterly) : null;
+    if (on.has("taxes") && [1,4,6,9].includes(mm)) { taxPaid = fixedQ ?? taxAccrued; taxAccrued = 0; }
     const net = income + evIn - costs - own - evOut - taxPaid;
     cash += net;
     return { month: m, memb, neu, other, evIn, costs, own, extra, evOut, taxPaid, setAside: Math.max(0, profitPreGP) * rate, net, cash, partial: i === 0 };
   });
 }
-// Cash today: QuickBooks bank balance + Stripe money for months whose income isn't entered in
-// QuickBooks yet (those deposits are usually still waiting in Banking > For review, so the
-// QuickBooks balance doesn't include them).
+// Cash today. Real Futbol Factory bank accounts only (not QuickBooks' "Stripe Clearing" holding account,
+// not the Factory 5 Futsal account), minus what's owed on the card and in payroll taxes. The loan is
+// shown on its own. QuickBooks lags the bank, so:
+//  - a balance John types from the bank app (settings.bank_actual) replaces QuickBooks' for that account;
+//  - otherwise Stripe money for months not entered in QuickBooks yet is added (it's usually still in
+//    Banking > For review, so QuickBooks' balance doesn't include it).
+const isFFBank = (b) => b.account_type === "Bank" && !/stripe clearing|factory 5|factory five|futsal/i.test(b.name || "");
 function cashToday(){
-  const bank = sum(D.balances.filter(b => b.account_type === "Bank"), "balance");
+  const qbDay = D.balances[0]?.day || "";
+  const typed = D.settings?.bank_actual || {};
+  const banks = D.balances.filter(isFFBank).map(b => { const t = typed[b.account_id];
+    const use = t && t.as_of >= qbDay && Number.isFinite(+t.amount);
+    return { ...b, qb: num(b.balance), balance: use ? +t.amount : num(b.balance), typed: use ? t : null }; });
+  const bank = sum(banks, "balance");
+  const anyTyped = banks.some(b => b.typed);
   const { inc, est } = incomeByMonth();
-  const pending = Object.keys(est).filter(m => m.slice(0,4) >= String(+todayStr.slice(0,4) - 1) && m <= curMonth).reduce((a,m) => a + num(inc[m]), 0);
-  return { bank, pending, total: bank + pending };
+  const pending = anyTyped ? 0 : Object.keys(est).filter(m => m.slice(0,4) >= String(+todayStr.slice(0,4) - 1) && m <= curMonth).reduce((a,m) => a + num(inc[m]), 0);
+  const card = -sum(D.balances.filter(b => b.account_type === "Credit Card"), "balance");          // what's owed, as a positive
+  const payroll = -sum(D.balances.filter(b => b.account_type === "Other Current Liability" && /payroll/i.test(b.name || "")), "balance");
+  const loan = -sum(D.balances.filter(b => b.account_type === "Long Term Liability" || /loan/i.test(b.name || "") && b.account_type !== "Bank"), "balance");
+  const owed = Math.max(0, card) + Math.max(0, payroll);
+  return { banks, bank, pending, card, payroll, loan, owed, qbDay, anyTyped, gross: bank + pending, total: bank + pending - owed };
 }
+// One normal month of costs (recurring costs + owner pay, no build-out): the cushion John wants in the bank.
+function normalMonth(){ const l3 = lastFull(3), all = outByMonth(true); return l3.length ? l3.reduce((a,m) => a + tot(all[m]), 0) / l3.length : 0; }
 function monthsDiff(a, b){ return (+b.slice(0,4) - +a.slice(0,4)) * 12 + (+b.slice(5,7) - +a.slice(5,7)); }
 
 function renderForecast(){
@@ -789,10 +823,10 @@ function renderForecast(){
   const low = F.reduce((a,r) => r.cash < a.cash ? r : a, F[0]);
   const at = (n) => F[Math.min(n, F.length) - 1]?.cash;
   const k = [
-    ["Cash today (est.)", fmt$(start), ct.pending ? `QuickBooks ${fmt$(ct.bank)} + ${fmtK(ct.pending)} Stripe deposits not entered in QuickBooks yet` : "bank accounts, per QuickBooks", start < 0 ? "bad" : ""],
+    ["Cash you can use today", fmt$(start), `bank ${fmtK(ct.bank)}${ct.pending ? " + " + fmtK(ct.pending) + " Stripe not in QuickBooks yet" : ""} − ${fmtK(ct.owed)} card + payroll tax owed`, start < 0 ? "bad" : ""],
     ["In 3 months", fmt$(at(3)), mLabel(F[Math.min(3,F.length)-1].month) + " end", at(3) < 0 ? "bad" : ""],
     ["In 12 months", fmt$(at(12)), mLabel(F[F.length-1].month) + " end", at(12) < 0 ? "bad" : "good"],
-    ["Lowest point", fmt$(low.cash), "end of " + mLabel(low.month), low.cash < 0 ? "bad" : low.cash < 5000 ? "warn" : "good"],
+    ["Lowest point", fmt$(low.cash), "end of " + mLabel(low.month) + ` · cushion goal ${fmtK(normalMonth())}`, low.cash < 0 ? "bad" : low.cash < normalMonth() ? "warn" : "good"],
     ["Avg month", (sum(F.slice(1),"net")/(F.length-1) >= 0 ? "+" : "") + fmt$(sum(F.slice(1),"net")/(F.length-1)), "net change in cash", sum(F.slice(1),"net") >= 0 ? "good" : "bad"],
   ];
   $("#f-kpis").innerHTML = k.map(([l,v,s,c]) => `<div class="kpi ${c}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s}</div></div>`).join("");
@@ -897,20 +931,21 @@ function renderUnsorted(){
 
 // ---------------------------------------------------------------- money out (QuickBooks)
 const OWNER_CATS = new Set(["Owner salary", "Owner extra (camps/futsal)", "Owner pay"]);
-const CAT_ORDER = ["Coaches & payroll","Manager pay","Rent & facility","Ads & marketing","Equipment & gear","Software & subscriptions","Travel & vehicle","Card & bank fees","Insurance","Professional fees","Taxes & licenses","Training & education","Loan & interest","Estimated taxes","Other","Owner salary","Owner extra (camps/futsal)"];
+const CAT_ORDER = ["Coaches & payroll","Technical director (Joe)","Social media (Nate)","Manager pay","Rent & facility","Ads & marketing","Equipment & gear","Software & subscriptions","Travel & vehicle","Card & bank fees","Insurance","Professional fees","Taxes & licenses","Training & education","Loan & interest","Estimated taxes","Other","Owner salary","Owner extra (camps/futsal)","Build-out (one-time)"];
 const catColor = (c) => c === "Owner salary" ? cssVar("--ink-2") : c === "Owner extra (camps/futsal)" ? cssVar("--s10") : cssVar("--s" + (((CAT_ORDER.indexOf(c) + 13) % 10) + 1));
 function categoryOfTx(t){
-  const p = /payroll|wages|^taxes$/i.test(t.account_name || "") ? (D.payees || []).find(x => x.name === t.name && (!x.until_date || t.txn_date <= x.until_date)) : null;
+  const p = /payroll|wages|^taxes$/i.test(t.account_name || "") ? (D.payees || []).find(x => x.name === t.name && (!x.until_date || t.txn_date <= x.until_date) && (!x.from_date || t.txn_date >= x.from_date)) : null;
   if (p) return p.category;
   const m = D.categoryMap.find(x => x.account_id === t.account_id); return m ? m.category : "Other";
 }
 function catType(c){
   if (OWNER_CATS.has(c)) return "owner";
-  const rows = D.expenses.filter(r => r.category === c); const f = sum(rows.filter(r => r.cost_type === "fixed"), "amount"), v = sum(rows.filter(r => r.cost_type !== "fixed"), "amount");
+  const rows = D.expenses.filter(r => r.category === c);
+  if (rows.length && rows.every(isOneTime)) return "one_time"; const f = sum(rows.filter(r => r.cost_type === "fixed"), "amount"), v = sum(rows.filter(r => r.cost_type !== "fixed"), "amount");
   return f >= v ? "fixed" : "variable";
 }
-function outByMonth(withOwner){
-  const by = {}; D.expenses.forEach(r => { if (!withOwner && r.owner_pay) return; const m = r.month; (by[m] ||= {})[r.category] = (by[m][r.category]||0) + num(r.amount); }); return by;
+function outByMonth(withOwner, withOneTime){
+  const by = {}; D.expenses.forEach(r => { if (!withOwner && r.owner_pay) return; if (!withOneTime && isOneTime(r)) return; const m = r.month; (by[m] ||= {})[r.category] = (by[m][r.category]||0) + num(r.amount); }); return by;
 }
 // the last n months whose books are done (QuickBooks has income booked); open months would drag averages down
 const lastFull = (n) => { const booked = new Set(D.qboIncome.filter(r => num(r.amount) > 0).map(r => r.month));
@@ -945,7 +980,7 @@ function renderPnl(){
     ["Profit before owner pay", fmtK(inY - outY), pct(inY - outY, inY) + " margin", inY - outY >= 0 ? "good" : "bad"],
     ["Owner pay, " + yr, fmtK(ownY), "salaries + camp/futsal extras", ""],
     ["Profit after owner pay", fmtK(inY - outY - ownY), "what the business kept", inY - outY - ownY >= 0 ? "good" : "bad"],
-    ["Cash in the bank (est.)", fmt$(cashToday().total), cashToday().pending ? `QuickBooks shows ${fmt$(cashNow)}; + ${fmtK(cashToday().pending)} Stripe deposits not yet entered · card owes ${fmt$(cardNow)}` : `${bank.length} accounts · card owes ${fmt$(cardNow)}`, cashToday().total < 0 ? "bad" : cashToday().total < burn ? "warn" : ""],
+    (() => { const c = cashToday(), cush = normalMonth(); return ["Cash you can use", fmt$(c.total), `${fmtK(c.gross)} in the bank${c.pending ? " (incl. " + fmtK(c.pending) + " Stripe not in QuickBooks yet)" : ""} − ${fmtK(c.owed)} owed on card + payroll tax · loan owed ${fmtK(c.loan)} · cushion goal ${fmtK(cush)}`, c.total < 0 ? "bad" : c.total < cush ? "warn" : "good"]; })(),
     ["Avg month (booked)", (net3 >= 0 ? "+" : "") + fmtK(net3), `${l3.map(mLabel).join(", ")}: ${fmtK(inc3)} in · ${fmtK(burn)} out incl. owner pay`, net3 >= 0 ? "good" : "bad"],
   ];
   $("#pnl-kpis").innerHTML = k.map(([l,v,s,c]) => `<div class="kpi ${c}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s}</div></div>`).join("");
@@ -970,15 +1005,17 @@ function renderPnl(){
 }
 
 function renderExpenses(){
-  const all = outByMonth(true), ops = outByMonth(false);
+  const all = outByMonth(true, true), ops = outByMonth(false);
   const yr = todayStr.slice(0,4); const lm = monthsBack(2)[0];
+  const oneTimeCats = new Set(D.expenses.filter(isOneTime).map(r => r.category));
   const ytd = {}; Object.entries(all).forEach(([m,o]) => { if (m.slice(0,4) === yr) Object.entries(o).forEach(([c,v]) => ytd[c] = (ytd[c]||0) + v); });
-  const ytdOps = Object.entries(ytd).filter(([c]) => !OWNER_CATS.has(c)).reduce((a,[,v]) => a+v, 0);
-  const top = Object.entries(ytd).filter(([c]) => !OWNER_CATS.has(c)).sort((a,b) => b[1]-a[1])[0] || ["—",0];
+  const ytdOps = Object.entries(ytd).filter(([c]) => !OWNER_CATS.has(c) && !oneTimeCats.has(c)).reduce((a,[,v]) => a+v, 0);
+  const ytdOne = Object.entries(ytd).filter(([c]) => oneTimeCats.has(c)).reduce((a,[,v]) => a+v, 0);
+  const top = Object.entries(ytd).filter(([c]) => !OWNER_CATS.has(c) && !oneTimeCats.has(c)).sort((a,b) => b[1]-a[1])[0] || ["—",0];
   const l3 = lastFull(3);
   const fixedCats = new Set(D.categoryMap.filter(m => m.cost_type === "fixed" && !m.owner_pay).map(m => m.category));
   const avg = (f) => l3.reduce((a,m) => a + D.expenses.filter(r => r.month === m && f(r)).reduce((x,r) => x + num(r.amount), 0), 0) / 3;
-  const fixedAvg = avg(r => r.cost_type === "fixed" && !r.owner_pay), varAvg = avg(r => r.cost_type !== "fixed" && !r.owner_pay);
+  const fixedAvg = avg(r => r.cost_type === "fixed" && !r.owner_pay), varAvg = avg(r => r.cost_type === "variable" && !r.owner_pay);
   const live = D.members.filter(m => m.status === "active" || m.status === "ending");
   const perMember = live.length ? sum(live, "monthly_value") / live.length : 0;
   const { inc: incM } = incomeByMonth(); const incB = l3.reduce((a,m) => a + num(incM[m]), 0) / (l3.length || 1);
@@ -987,7 +1024,8 @@ function renderExpenses(){
   const k = [
     ["Spent this month", fmt$(tot(ops[curMonth])), "so far, before owner pay", ""],
     ["Last month", fmt$(tot(ops[lm])), mLabel(lm), ""],
-    ["Spent " + yr, fmtK(ytdOps), "before owner pay", ""],
+    ["Spent " + yr, fmtK(ytdOps), "before owner pay, not counting build-out", ""],
+    ["Build-out, " + yr, fmtK(ytdOne), "one-time (turf, Franklin build-out); kept out of profit and budgets", ""],
     ["Biggest cost", esc(top[0]), fmtK(top[1]) + " this year · " + pct(top[1], ytdOps), ""],
     ["Fixed costs / month", fmt$(fixedAvg), `avg of ${l3.map(mLabel).join(", ")}`, ""],
     ["Break-even revenue", be ? fmtK(be) + "/mo" : "—", be ? `${pct(incB - varAvg, incB)} of each $ is left after variable costs (coach pay etc.); fixed ${fmtK(fixedAvg)} needs ${fmtK(be)} in · you average ${fmtK(incB)}` : "variable costs exceed income", be && incB >= be ? "good" : "bad"],
@@ -1010,14 +1048,14 @@ function renderExpenses(){
   // category x month table
   const ms6 = monthsBack(7).slice(0, 7).reverse();   // this month + 6 before, newest first
   const cats = [...new Set([...CAT_ORDER.filter(c => ytd[c] !== undefined), ...Object.keys(ytd)])];
-  const typeOf = (c) => OWNER_CATS.has(c) ? "owner" : fixedCats.has(c) ? "fixed" : "variable";
+  const typeOf = (c) => OWNER_CATS.has(c) ? "owner" : oneTimeCats.has(c) ? "one_time" : fixedCats.has(c) ? "fixed" : "variable";
   const rows = cats.map(c => ({ cat: c, type: typeOf(c), ...Object.fromEntries(ms6.map(m => [m, num(all[m]?.[c])])), ytd: ytd[c] || 0 }));
   table("#x-table", rows, [
     { k:"cat", l:"Category", f: r => `<b>${esc(r.cat)}</b>` },
-    { k:"type", l:"Type", f: r => r.type === "fixed" ? '<span class="chip mute">fixed</span>' : r.type === "owner" ? '<span class="chip warn">owner</span>' : '<span class="chip ok">variable</span>' },
+    { k:"type", l:"Type", f: r => r.type === "fixed" ? '<span class="chip mute">fixed</span>' : r.type === "owner" ? '<span class="chip warn">owner</span>' : r.type === "one_time" ? '<span class="chip bad">one-time</span>' : '<span class="chip ok">variable</span>' },
     ...ms6.map(m => ({ k:m, l: mLabel(m) + (m === curMonth ? "*" : ""), n:true, f: r => r[m] ? fmt$(r[m]) : '<span class="dim">·</span>' })),
     { k:"ytd", l: yr + " total", n:true, f: r => `<b>${fmt$(r.ytd)}</b>` },
-  ], { sort:"ytd", dir:-1, total: rs => { const ops = rs.filter(r => r.type !== "owner"); return `<tr class="tot"><td colspan="2">Total before owner pay</td>${ms6.map(m => `<td class="n">${fmt$(sum(ops,m))}</td>`).join("")}<td class="n">${fmt$(sum(ops,"ytd"))}</td></tr>`; } });
+  ], { sort:"ytd", dir:-1, total: rs => { const ops = rs.filter(r => r.type !== "owner" && r.type !== "one_time"); return `<tr class="tot"><td colspan="2">Total before owner pay + build-out</td>${ms6.map(m => `<td class="n">${fmt$(sum(ops,m))}</td>`).join("")}<td class="n">${fmt$(sum(ops,"ytd"))}</td></tr>`; } });
 
   $("#x-fixed").innerHTML = [["Fixed", fixedAvg], ["Variable", varAvg], ["Owner pay", avg(r => r.owner_pay)]].map(([l,v]) => bar(l, v, fixedAvg + varAvg + avg(r => r.owner_pay), `<b>${fmt$(v)}</b>/mo`)).join("");
   const vend = {}; D.transactions.filter(t => t.txn_date.slice(0,4) === yr && t.section !== "Other Expenses").forEach(t => { const k = t.name || "(no vendor)"; vend[k] = (vend[k]||0) + num(t.amount); });
@@ -1026,13 +1064,13 @@ function renderExpenses(){
 
   // budget vs actual
   const lb = lastFull(1)[0], l3b = lastFull(3);
-  const cats2 = [...new Set([...D.budgets.map(b => b.category), ...Object.keys(ytd)])];
+  const cats2 = [...new Set([...D.budgets.map(b => b.category), ...Object.keys(ytd)])].filter(c => !oneTimeCats.has(c));
   const brows = cats2.map(c => { const bud = D.budgets.find(b => b.category === c);
     const last = num(all[lb]?.[c]), a3 = l3b.reduce((x,m) => x + num(all[m]?.[c]), 0) / (l3b.length || 1);
     return { cat:c, type: catType(c), budget: bud ? num(bud.monthly) : null, manual: bud?.manual, last, a3, cur: num(all[curMonth]?.[c]) }; });
   table("#x-budget", brows, [
     { k:"cat", l:"Category", f: r => `<b>${esc(r.cat)}</b>` },
-    { k:"type", l:"Type", f: r => r.type === "fixed" ? '<span class="chip mute">fixed</span>' : r.type === "owner" ? '<span class="chip warn">owner</span>' : '<span class="chip ok">variable</span>' },
+    { k:"type", l:"Type", f: r => r.type === "fixed" ? '<span class="chip mute">fixed</span>' : r.type === "owner" ? '<span class="chip warn">owner</span>' : r.type === "one_time" ? '<span class="chip bad">one-time</span>' : '<span class="chip ok">variable</span>' },
     { k:"budget", l:"Monthly budget", n:true, f: r => `<input type="number" min="0" step="50" class="bud" data-cat="${esc(r.cat)}" value="${r.budget ?? ""}" style="width:110px;text-align:right">${r.manual ? ' <span class="chip ok">yours</span>' : ""}` },
     { k:"last", l: lb ? mLabel(lb) + " actual" : "Last booked", n:true, f: r => { const over = r.budget > 0 && r.last > r.budget * 1.1 && r.last - r.budget > 50; /* $0 budgets (owner extras, handled by the forecast) never flag */ return `<span class="chip ${over ? "bad" : "ok"}">${fmt$(r.last)}</span>`; } },
     { k:"a3", l:"3-mo avg", n:true, f: r => fmt$(r.a3) },
@@ -1073,7 +1111,7 @@ function renderExpenses(){
   table("#x-map", D.categoryMap, [
     { k:"account_name", l:"QuickBooks account", f: r => `<b>${esc(r.account_name)}</b>${r.manual ? ' <span class="chip ok">yours</span>' : ""}` },
     { k:"category", l:"Dashboard category", f: r => `<select class="mapc" data-id="${esc(r.account_id)}">${catChoices.map(c => `<option ${c===r.category?"selected":""}>${esc(c)}</option>`).join("")}</select>` },
-    { k:"cost_type", l:"Fixed / variable", f: r => `<select class="mapt" data-id="${esc(r.account_id)}"><option value="fixed" ${r.cost_type==="fixed"?"selected":""}>fixed</option><option value="variable" ${r.cost_type!=="fixed"?"selected":""}>variable</option></select>` },
+    { k:"cost_type", l:"Fixed / variable", f: r => `<select class="mapt" data-id="${esc(r.account_id)}"><option value="fixed" ${r.cost_type==="fixed"?"selected":""}>fixed</option><option value="variable" ${r.cost_type==="variable"?"selected":""}>variable</option><option value="one_time" ${r.cost_type==="one_time"?"selected":""}>one-time</option></select>` },
     { k:"owner_pay", l:"Owner pay", f: r => `<input type="checkbox" class="mapo" data-id="${esc(r.account_id)}" ${r.owner_pay?"checked":""}>` },
   ], { sort:"category", dir:1 });
   const save = async (id, el) => {
@@ -1293,11 +1331,22 @@ function renderHealth(){
     { k:"q", l:"QuickBooks income", n:true, f: r => fmt$(r.q) },
     { k:"d", l:"Gap", n:true, f: r => { const p = r.s ? Math.abs(r.d)/r.s : 0; return `<span class="chip ${p > .1 ? "warn" : "ok"}">${fmt$(r.d)}</span>`; } },
   ], { sort:"month", dir:-1 });
+  const ct = cashToday(), typed = D.settings?.bank_actual || {};
+  const role = (b) => isFFBank(b) ? "counts as cash" : b.account_type === "Bank" ? "not counted" : b.account_type === "Credit Card" ? "subtracted (owed)" : /payroll/i.test(b.name||"") && b.account_type === "Other Current Liability" ? "subtracted (owed)" : /Long Term/.test(b.account_type) ? "loan, shown separately" : "";
   table("#bal", D.balances.filter(b => num(b.balance) !== 0 || b.account_type === "Bank"), [
-    { k:"name", l:"Account", f: r => `<b>${esc(r.name)}</b>` },
+    { k:"name", l:"Account", f: r => `<b>${esc(r.name)}</b><br><span class="dim">${role(r)}</span>` },
     { k:"account_type", l:"Type" },
-    { k:"balance", l:"Balance (per QuickBooks)", n:true, f: r => `<span style="color:${num(r.balance) < 0 && r.account_type==="Bank" ? cssVar("--crit") : "inherit"}">${fmt$(r.balance, 2)}</span>` },
+    { k:"balance", l:`QuickBooks (${dLabel(ct.qbDay)})`, n:true, f: r => `<span style="color:${num(r.balance) < 0 && r.account_type==="Bank" ? cssVar("--crit") : "inherit"}">${fmt$(r.balance, 2)}</span>` },
+    { k:"actual", l:"What the bank app says", n:true, v: r => typed[r.account_id]?.amount ?? null, f: r => isFFBank(r) ? `<input type="number" step="0.01" class="bank-act" data-id="${esc(r.account_id)}" value="${typed[r.account_id]?.amount ?? ""}" placeholder="type it" style="width:120px;text-align:right">${typed[r.account_id] ? `<br><span class="dim">as of ${dLabel(typed[r.account_id].as_of)}${typed[r.account_id].as_of < ct.qbDay ? " (older than QuickBooks, not used)" : ""}</span>` : ""}` : "" },
   ], { sort:"account_type", dir:1 });
+  $("#bal-note").innerHTML = (`QuickBooks runs behind the bank until Jody reviews new transactions. Type today's balance from the bank app and it's used instead (and Stripe money is no longer added on top). Clear the box to go back to QuickBooks. <b>Cash you can use:</b> ${fmt$(ct.total)} = ${fmt$(ct.bank)} bank${ct.pending ? " + " + fmt$(ct.pending) + " Stripe not in QuickBooks yet" : ""} − ${fmt$(Math.max(0,ct.card))} card − ${fmt$(Math.max(0,ct.payroll))} payroll tax owed. Loan balance: ${fmt$(ct.loan)}.`);
+  document.querySelectorAll("input.bank-act").forEach(el => el.onchange = async () => {
+    const v = el.value.trim(), all = { ...(D.settings.bank_actual || {}) };
+    if (v === "") delete all[el.dataset.id]; else { if (!Number.isFinite(+v)) return; all[el.dataset.id] = { amount: +v, as_of: todayStr }; }
+    el.disabled = true;
+    try { await api("POST", { action:"setting", key:"bank_actual", value: all }); D.settings.bank_actual = all; renderHealth(); renderPnl(); renderForecast(); }
+    catch(e) { alert("Couldn't save: " + e.message); el.disabled = false; }
+  });
 
   $("#health tbody").innerHTML = D.health.map(h => `<tr><td class="name">${esc(h.job.replace(/^ff_/,"").replace(/_/g," "))}</td><td><span class="chip ${h.status==="ok"?"ok":"bad"}">${esc(h.status)}</span></td><td class="n">${h.hours_ago}h ago</td><td class="dim">${esc((h.detail||"").slice(0,160))}</td></tr>`).join("");
   const snap = D.snapshot, live = D.members.filter(m => m.status === "active" || m.status === "ending");
