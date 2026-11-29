@@ -120,6 +120,102 @@ table.grid-t td .dim{display:block;font-weight:400}
 </header>
 <nav class="tabs" id="tabs"></nav>
 
+<!-- ============ TODAY ============ -->
+<div class="tab" id="t-today" hidden>
+  <section><div class="kpis" id="td-kpis"></div></section>
+  <section><div class="grid2">
+    <div class="card"><h3>Reach out today</h3><div id="td-reach"></div></div>
+    <div class="card"><h3>Messages waiting on a reply</h3><div id="td-msgs"></div></div>
+    <div class="card"><h3>Trials still deciding</h3><div id="td-trials"></div></div>
+    <div class="card"><h3>New leads, last 3 days</h3><div id="td-leads"></div></div>
+    <div class="card"><h3>Schedule problems this week</h3><div id="td-sched"></div></div>
+    <div class="card"><h3>Money to chase</h3><div id="td-money"></div></div>
+  </div></section>
+</div>
+
+<!-- ============ CASH & DEBT ============ -->
+<div class="tab" id="t-cash" hidden>
+  <section><div class="kpis" id="cd-kpis"></div></section>
+  <section><div class="grid2">
+    <div class="card"><h3>What makes up "cash you can use"</h3><div id="cd-build"></div></div>
+    <div class="card"><h3>SBA loan</h3><div id="cd-loan"></div></div>
+  </div></section>
+  <section>
+    <h2>Loan, next 12 payments</h2><div class="h2-rule"></div>
+    <div class="tw"><table id="cd-amort"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ SCHEDULE & COACHES ============ -->
+<div class="tab" id="t-schedule" hidden>
+  <section><div class="kpis" id="sc-kpis"></div></section>
+  <section>
+    <h2>Next 14 days, hour by hour</h2><div class="h2-rule"></div>
+    <p class="sub">Each box = sessions booked at that hour (Nashville) / coaches on their usual shift. A coach takes one private, one trial, or a group of up to 6. <span class="chip bad">red</span> = more sessions than coaches; <span class="chip ok">green</span> = a coach with nothing booked, i.e. a slot you could sell. Franklin (South) is John's, so it shows bookings only. Shifts come from the coach chart, so one-off swaps aren't shown.</p>
+    <div class="tools"><div class="seg" id="sc-loc"><button data-l="North" class="on">Nashville</button><button data-l="South">Franklin</button></div></div>
+    <div class="tw"><table id="sc-grid" class="grid-t"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Coaches</h2><div class="h2-rule"></div>
+    <p class="sub"><b>Pay</b> = gross pay + employer taxes from QuickBooks payroll, average of the last 3 booked months. <b>Busy</b> = share of their usual shift hours that had something booked (last 30 days). <b>Family feedback</b> = testimonial quotes that mention them. CoachIQ doesn't record which coach ran which session, so this is based on usual shifts.</p>
+    <div class="tw"><table id="sc-coaches"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ FUNNEL ============ -->
+<div class="tab" id="t-funnel" hidden>
+  <section><div class="kpis" id="fn-kpis"></div></section>
+  <section>
+    <div class="tools"><div class="seg" id="fn-by"><button data-b="month" class="on">By month</button><button data-b="week">By week</button></div></div>
+    <div class="card"><h3>Leads, trials and new families</h3><div class="chart" style="height:300px"><canvas id="c-fn"></canvas></div></div>
+  </section>
+  <section>
+    <div class="tw"><table id="fn-table"><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Where families come from (last 12 months)</h2><div class="h2-rule"></div>
+    <p class="sub">Leads by how they found you, and how many became paying families. Paid-ad leads and website leads behave very differently, so they're kept apart.</p>
+    <div class="tw"><table id="fn-src"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ GOALS ============ -->
+<div class="tab" id="t-goals" hidden>
+  <section>
+    <p class="sub">Type your targets; they're saved. Progress updates nightly. <b>Profit per facility</b> = that facility's money in − its own rent − its share of everything else (split by how much money each brings in), before owner pay.</p>
+    <div class="tools" id="gl-inputs"></div>
+    <p class="hint" id="gl-suggest"></p>
+  </section>
+  <section><div class="kpis" id="gl-kpis"></div></section>
+  <section>
+    <h2>Month by month</h2><div class="h2-rule"></div>
+    <div class="tw"><table id="gl-table"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ FRANKLIN ============ -->
+<div class="tab" id="t-franklin" hidden>
+  <section><div class="kpis" id="fr-kpis"></div></section>
+  <section><div class="grid2">
+    <div class="card"><h3>Franklin vs Nashville, memberships at month end</h3><div class="chart"><canvas id="c-fr"></canvas></div></div>
+    <div class="card"><h3>Build-out spending</h3><div id="fr-build"></div></div>
+  </div></section>
+  <section>
+    <h2>Franklin families</h2><div class="h2-rule"></div>
+    <div class="tw tall"><table id="fr-fams"><thead></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- ============ REPUTATION ============ -->
+<div class="tab" id="t-reputation" hidden>
+  <section><div class="kpis" id="rp-kpis"></div></section>
+  <section><div class="grid2">
+    <div class="card"><h3>Waiting on a reply</h3><div id="rp-msgs"></div></div>
+    <div class="card"><h3>What families are saying</h3><div id="rp-quotes" style="display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto"></div></div>
+  </div></section>
+  <p class="hint">Google reviews aren't connected yet (Google Business Profile access is still pending); they'll show here once it is.</p>
+</div>
+
 <!-- ============ OVERVIEW ============ -->
 <div class="tab" id="t-overview">
   <section><div class="kpis" id="ov-kpis"></div></section>
@@ -496,12 +592,12 @@ async function load(){
 }
 
 // ---------------------------------------------------------------- tabs
-const TABS = [["overview","Overview"],["ads","Ads"],["members","Members"],["revenue","Revenue"],["expenses","Expenses"],["insights","Insights"],["forecast","Forecast"],["unsorted","Unsorted"],["health","Health"]];
+const TABS = [["today","Today"],["overview","Overview"],["goals","Goals"],["members","Members"],["schedule","Schedule & coaches"],["funnel","Funnel"],["ads","Ads"],["revenue","Revenue"],["expenses","Expenses"],["cash","Cash & debt"],["franklin","Franklin"],["forecast","Forecast"],["insights","Insights"],["reputation","Reputation"],["unsorted","Unsorted"],["health","Health"]];
 function tabs(){
-  const cnt = { unsorted: D.unsorted.length };
+  const cnt = { unsorted: D.unsorted.length, reputation: (D.unanswered || []).length };
   $("#tabs").innerHTML = TABS.map(([k,l]) => `<button data-t="${k}">${l}${cnt[k] ? `<span class="cnt">${cnt[k]}</span>` : ""}</button>`).join("");
-  let cur = "overview"; try { cur = localStorage.getItem("ff-fin-tab") || cur; } catch(e){}
-  if (!TABS.some(t => t[0] === cur)) cur = "overview";
+  let cur = "today"; try { cur = localStorage.getItem("ff-fin-tab") || cur; } catch(e){}
+  if (!TABS.some(t => t[0] === cur)) cur = "today";
   $("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.t); };
   show(cur);
 }
@@ -558,6 +654,9 @@ function render(){
   tabs();
   const live = D.members.filter(m => m.status === "active" || m.status === "ending");
   renderOverview(live); renderPnl(); renderMembers(live); renderRevenue(); renderExpenses(); renderInsights(); renderAds(); renderForecast(); renderUnsorted(); renderHealth();
+  for (const f of [renderToday, renderCash, renderSchedule, renderFunnel, renderGoals, renderFranklin, renderReputation]) {
+    try { f(live); } catch (e) { console.error(f.name, e); }      // one broken page must not blank the rest
+  }
   $("#foot").textContent = `Private: only signed-in, approved accounts can load this data. Generated ${gen.toLocaleString()}.`;
 }
 
@@ -1570,6 +1669,297 @@ function renderHealth(){
     <p><b>Status:</b> active; ending = a cancellation is scheduled in Stripe; lapsed = ended within the last 45 days, so a new plan would still count as a renewal; past.</p>
     <p><b>Lifetime value</b> = paid to date + monthly value × the chance they're still here each month for the next 5 years, using your own members' survival curve.</p>
     <p class="hint">Check: this page counts ${live.length} active members; last night's ops snapshot counted ${snap ? snap.active_members : "—"} (${snap ? snap.day : ""}). A small difference is normal (the snapshot runs earlier).</p>`;
+}
+
+
+// ================================================================ brain pages
+const kpiHtml = (arr) => arr.map(([l,v,s2,c]) => `<div class="kpi ${c||""}"><p class="kpi-l">${l}</p><div class="kpi-v">${v}</div><div class="kpi-s">${s2||""}</div></div>`).join("");
+const listHtml = (items, empty) => items.length ? `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px">${items.map(i => `<li>${i}</li>`).join("")}</ul>` : `<p class="hint">${empty}</p>`;
+const hourOf = (t) => { const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(t || ""); if (!m) return null; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h; };
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dowOf = (d) => DOW[new Date(d + "T12:00:00").getDay()];
+const liveBk = () => (D.bookings || []).filter(b => !b.removed_at);
+const bkName = (b) => b.family_name ? `${b.first_name || ""} (${b.family_name})` : `${b.first_name || ""} ${b.last_name || ""}`.trim();
+const issuesOf = (w) => { try { return typeof w.issues === "string" ? JSON.parse(w.issues) : (w.issues || []); } catch(e) { return []; } };
+function reachList(live){
+  return live.filter(m => num(m.risk_score) >= 4 || num(m.past_due) > 0 || (m.commitment_end && m.commitment_end <= addDays(todayStr, 21)))
+    .map(m => ({ ...m, kind: outreachKind(m) })).sort((a,b) => num(b.risk_score) - num(a.risk_score));
+}
+
+// ---------------- TODAY
+function renderToday(live){
+  const yday = addDays(todayStr, -1), y = (D.businessDaily || []).find(d => d.day === yday) || {};
+  const nxt7 = liveBk().filter(b => b.day >= todayStr && b.day < addDays(todayStr, 7) && b.kind !== "Trial");
+  const c = cashToday();
+  $("#td-kpis").innerHTML = kpiHtml([
+    ["Cash you can use", fmt$(c.total), c.total < normalMonth() ? "below your one-month cushion" : "above your one-month cushion", c.total < normalMonth() ? "warn" : "good"],
+    ["Collected yesterday", fmt$(y.revenue_collected), "Stripe, " + dLabel(yday)],
+    ["Memberships", fmtN(totalMs(live)), `${live.length} families · MRR ${fmt$(sum(live,"monthly_value"))}`],
+    ["Sessions next 7 days", fmtN(nxt7.length), "booked in CoachIQ"],
+    ["Leads yesterday", fmtN(y.new_leads), `${fmtN(y.trials_paid)} trials paid`],
+    ["Really overdue", fmt$(invSum("overdue")), `${invN("overdue")} failed cards`, invSum("overdue") > 0 ? "warn" : ""],
+  ]);
+  const ro = reachList(live).filter(m => !contactedLately(m.customer_id)).slice(0, 8);
+  $("#td-reach").innerHTML = (ro.length ? `<div class="tw" style="border:0"><table style="min-width:0"><tbody>${ro.map(r => `<tr><td>${riskChip(r)}</td><td class="name"><b>${esc(r.name || "?")}</b>${r.players ? ` <span class="dim">· ${esc(r.players)}</span>` : ""}<br><span class="dim">${esc(r.risk_reasons || (r.commitment_end ? "term ends " + dLabel(r.commitment_end) : ""))}</span></td><td>${outreachCells(r, r.kind)}</td><td>${doneCell(r, r.kind)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="hint">Everyone on the list has been contacted in the last 2 weeks.</p>') +
+    `<p class="hint" style="margin-top:8px">${reachList(live).length} on the full list: Members → Reach out this week.</p>`;
+  wireOutreach($("#td-reach"));
+  $("#td-msgs").innerHTML = listHtml((D.unanswered || []).slice(0, 12).map(m => `${m.urgent ? '<span class="chip bad">urgent</span> ' : ""}<b>${esc(m.family)}</b> <span class="dim">${esc(m.channel)} · ${dLabel(m.at)}</span><br>${esc(m.summary)}`), "Nothing waiting. 👍") +
+    ((D.unanswered || []).length > 12 ? `<p class="hint">+${D.unanswered.length - 12} more on the Reputation tab.</p>` : "");
+  const td = (D.trials || []).filter(t => !t.joined && t.trial_date >= addDays(todayStr, -21));
+  $("#td-trials").innerHTML = listHtml(td.map(t => `<b>${esc(t.name || t.email || "?")}</b> <span class="dim">trial ${dLabel(t.trial_date)} · ${esc(t.lead_type || "source unknown")}</span>`), "No open trials in the last 3 weeks.");
+  const nl = (D.recentLeads || []).filter(l => l.contact_created_at >= addDays(todayStr, -3) && !/member/i.test(l.pipeline_stage || ""));
+  $("#td-leads").innerHTML = listHtml(nl.slice(0, 15).map(l => `<b>${esc([l.first_name, l.last_name].filter(Boolean).join(" ") || "?")}</b> <span class="dim">${dLabel(l.contact_created_at)} · ${esc(l.lead_type || "?")} · ${esc(l.pipeline_stage || "no stage")}</span>${l.phone ? `<br><span class="dim">${esc(l.phone)}</span>` : ""}`), "No new leads in the last 3 days.");
+  const iss = (D.schedWeek || []).flatMap(issuesOf).filter(i => i.date >= todayStr && i.date < addDays(todayStr, 7));
+  $("#td-sched").innerHTML = listHtml(iss.map(i => `<span class="dim">${dLabel(i.date)}</span> ${esc(i.text)}`), "No coverage problems flagged for this week.");
+  const od = invOpen().filter(r => invBucket(r) === "overdue");
+  $("#td-money").innerHTML = listHtml([
+    ...od.map(r => `<b>${esc(r.customer_name || "?")}</b> owes ${fmt$(r.amount_remaining, 2)} <span class="dim">(card failed ${r.attempt_count}×)</span>`),
+    ...invOpen().filter(r => invBucket(r) === "upcoming").map(r => `<b>${esc(r.customer_name || "?")}</b> ${fmt$(r.amount_remaining)} <span class="dim">due ${dLabel(r.due_date)}</span>`),
+    invN("dead") && `${invN("dead")} old invoices (${fmt$(invSum("dead"))}) to void in Stripe`,
+  ].filter(Boolean), "Nothing owed.");
+}
+
+// ---------------- CASH & DEBT
+function renderCash(){
+  const c = cashToday(), cush = normalMonth();
+  const F = forecast(scenariosOn()), avgNet = F.length > 1 ? sum(F.slice(1), "net") / (F.length - 1) : 0;
+  const runway = avgNet < 0 ? c.total / -avgNet : null;
+  const pmtEv = D.events.find(e => /sba loan payment/i.test(e.name || "") && e.active !== false);
+  const pmt = num(pmtEv?.amount) || 2074.13, r = 0.0925 / 12, B = c.loan;
+  const left = B > 0 && pmt > B * r ? Math.ceil(-Math.log(1 - r * B / pmt) / Math.log(1 + r)) : null;
+  $("#cd-kpis").innerHTML = kpiHtml([
+    ["Cash you can use", fmt$(c.total), `${fmtK(c.gross)} in the bank − ${fmtK(c.owed)} owed`, c.total < cush ? "warn" : "good"],
+    ["One-month cushion", fmt$(cush), c.total >= cush ? `${fmtK(c.total - cush)} above it` : `${fmtK(cush - c.total)} short`, c.total >= cush ? "good" : "warn"],
+    ["Months it lasts", runway == null ? "not shrinking" : runway.toFixed(1) + " mo", runway == null ? "forecast shows cash growing" : `at the forecast's average ${fmt$(avgNet)}/mo`, runway != null && runway < 6 ? "bad" : runway != null && runway < 12 ? "warn" : "good"],
+    ["SBA loan owed", fmt$(B), `${fmt$(pmt, 2)}/mo · ${left ? left + " payments left" : ""}`],
+    ["Credit card owed", fmt$(Math.max(0, c.card)), "Chase, per QuickBooks"],
+    ["Payroll tax owed", fmt$(Math.max(0, c.payroll)), "sits in QuickBooks until paid"],
+  ]);
+  $("#cd-build").innerHTML = `<div class="tw" style="border:0"><table style="min-width:0"><tbody>` +
+    c.banks.map(b => `<tr><td>${esc(b.name)}${b.typed ? ` <span class="chip ok">from bank app ${dLabel(b.typed.as_of)}</span>` : ""}</td><td class="n">${fmt$(b.balance, 2)}</td></tr>`).join("") +
+    (c.pending ? `<tr><td>Stripe money not in QuickBooks yet</td><td class="n">${fmt$(c.pending)}</td></tr>` : "") +
+    `<tr><td>− Credit card</td><td class="n">−${fmt$(Math.max(0, c.card), 2)}</td></tr><tr><td>− Payroll tax owed</td><td class="n">−${fmt$(Math.max(0, c.payroll), 2)}</td></tr>` +
+    `<tr class="tot"><td>Cash you can use</td><td class="n">${fmt$(c.total, 2)}</td></tr></tbody></table></div><p class="hint">Update a balance from the bank app on the Health tab.</p>`;
+  const yrInt = (() => { let b = B, t = 0; for (let i = 0; i < 12 && b > 0; i++) { const it = b * r; t += it; b -= pmt - it; } return t; })();
+  $("#cd-loan").innerHTML = listHtml([
+    `Balance <b>${fmt$(B)}</b> at 9.25% (First Farmers SBA 7(a))`,
+    `Payment <b>${fmt$(pmt, 2)}</b> a month${pmtEv ? ", starting " + new Date(pmtEv.start_month.slice(0,7) + "-05T12:00:00").toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"}) : ""}`,
+    left ? `Paid off around <b>${mLabel(addDays(curMonth, left * 30.44).slice(0,7) + "-01")}</b> if you only make the regular payment` : "",
+    `Interest over the next 12 months: <b>${fmt$(yrInt)}</b>`,
+  ].filter(Boolean), "");
+  const rows = []; let b = B;
+  for (let i = 0; i < 12 && b > 0; i++) { const it = b * r, pr = Math.min(b, pmt - it); b -= pr; rows.push({ n: i + 1, month: addDays(curMonth, (i + 1) * 30.44).slice(0,7) + "-01", it, pr, bal: b }); }
+  table("#cd-amort", rows, [
+    { k:"month", l:"Payment", f: r2 => mLabel(r2.month) },
+    { k:"it", l:"Interest", n:true, f: r2 => fmt$(r2.it, 2) },
+    { k:"pr", l:"Principal", n:true, f: r2 => fmt$(r2.pr, 2) },
+    { k:"bal", l:"Balance after", n:true, f: r2 => fmt$(r2.bal) },
+  ], { sort:"n", dir:1 });
+}
+
+// ---------------- SCHEDULE & COACHES
+function coachesOnShift(date, hour){
+  const d = dowOf(date);
+  return (D.coachRoster || []).filter(c => (c.usual_shifts || []).some(sh => sh.day === d && sh.from && hour >= +sh.from.slice(0,2) && hour < +sh.to.slice(0,2)));
+}
+function needOf(list){ const g = list.filter(b => b.kind === "Group").length; return list.filter(b => b.kind !== "Group").length + Math.ceil(g / 6); }
+let SC_LOC = "North";
+function renderSchedule(){
+  const bk = liveBk();
+  const byDH = {}; bk.forEach(b => { const h = hourOf(b.time_text); if (h == null) return; ((byDH[`${b.location}|${b.day}`] ||= {})[h] ||= []).push(b); });
+  // next 7 days, Nashville
+  let need7 = 0, have7 = 0, used7 = 0, short7 = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(todayStr, i), hrs = new Set([...Object.keys(byDH["North|" + d] || {}).map(Number)]);
+    (D.coachRoster || []).forEach(c => (c.usual_shifts || []).filter(sh => sh.day === dowOf(d) && sh.from).forEach(sh => { for (let h = +sh.from.slice(0,2); h < +sh.to.slice(0,2); h++) hrs.add(h); }));
+    hrs.forEach(h => { const n = needOf((byDH["North|" + d] || {})[h] || []), k = coachesOnShift(d, h).length; need7 += n; have7 += k; used7 += Math.min(n, k); if (n > k) short7++; }); }
+  const sess7 = bk.filter(b => b.day >= todayStr && b.day < addDays(todayStr, 7));
+  $("#sc-kpis").innerHTML = kpiHtml([
+    ["Sessions next 7 days", fmtN(sess7.length), `${sess7.filter(b => b.location === "North").length} Nashville · ${sess7.filter(b => b.location === "South").length} Franklin`],
+    ["Coach hours on shift", fmtN(have7), "Nashville, next 7 days (usual shifts)"],
+    ["Coaches busy", pct(used7, have7), `${fmtN(used7)} of ${fmtN(have7)} coach-hours have a session`, ""],
+    ["Open coach-hours", fmtN(have7 - used7), "slots you could sell this week", have7 - used7 > 10 ? "warn" : ""],
+    ["Short hours", fmtN(short7), "more sessions than coaches on shift", short7 ? "bad" : "good"],
+  ]);
+  const draw = () => {
+    const days = [...Array(14).keys()].map(i => addDays(todayStr, i));
+    const hours = new Set(); days.forEach(d => { Object.keys(byDH[`${SC_LOC}|${d}`] || {}).forEach(h => hours.add(+h)); if (SC_LOC === "North") (D.coachRoster || []).forEach(c => (c.usual_shifts || []).filter(sh => sh.day === dowOf(d) && sh.from).forEach(sh => { for (let h = +sh.from.slice(0,2); h < +sh.to.slice(0,2); h++) hours.add(h); })); });
+    const H = [...hours].filter(h => h >= 6 && h <= 22).sort((a,b) => a-b);
+    const el = $("#sc-grid");
+    el.querySelector("thead").innerHTML = `<tr><th>Day</th>${H.map(h => `<th class="n">${h % 12 || 12}${h < 12 ? "a" : "p"}</th>`).join("")}<th class="n">Total</th></tr>`;
+    el.querySelector("tbody").innerHTML = days.map(d => {
+      let tot = 0;
+      const cells = H.map(h => { const list = (byDH[`${SC_LOC}|${d}`] || {})[h] || [], n = needOf(list), k = SC_LOC === "North" ? coachesOnShift(d, h).length : null; tot += list.length;
+        if (!list.length && !k) return '<td class="n dim">·</td>';
+        const cls = k == null ? "mute" : n > k ? "bad" : n < k ? "ok" : "mute";
+        const tip = esc(list.map(b => `${b.kind}: ${bkName(b)}`).join("\n") + (k != null ? `\nOn shift: ${coachesOnShift(d, h).map(c => c.name).join(", ") || "nobody"}` : ""));
+        return `<td class="n"><span class="chip ${cls}" title="${tip}">${n}${k != null ? "/" + k : ""}</span></td>`; }).join("");
+      return `<tr><td><b>${dowOf(d)}</b> <span class="dim">${dLabel(d)}</span></td>${cells}<td class="n">${tot}</td></tr>`; }).join("");
+  };
+  seg("#sc-loc", (ds) => { SC_LOC = ds.l; draw(); }); draw();
+  // coaches
+  const l3 = lastFull(3);
+  const quotes = D.testimonials || [];
+  const rows = (D.coachRoster || []).filter(c => !/^(john|regan)$/i.test(c.name)).map(c => {
+    const hrs = (c.usual_shifts || []).filter(sh => sh.from).reduce((a, sh) => a + (+sh.to.slice(0,2) + +sh.to.slice(3,5)/60) - (+sh.from.slice(0,2) + +sh.from.slice(3,5)/60), 0);
+    const pay = D.transactions.filter(t => t.name === c.name && /wages|^taxes$/i.test(t.account_name || "") && l3.includes(t.txn_date.slice(0,7) + "-01")).reduce((a,t) => a + num(t.amount), 0) / (l3.length || 1);
+    let sh = 0, busy = 0;
+    for (let i = 1; i <= 30; i++) { const d = addDays(todayStr, -i);
+      (c.usual_shifts || []).filter(x => x.day === dowOf(d) && x.from).forEach(x => { for (let h = +x.from.slice(0,2); h < +x.to.slice(0,2); h++) { sh++; if (((byDH["North|" + d] || {})[h] || []).length) busy++; } }); }
+    const first = c.name.split(" ")[0];
+    const fb = quotes.filter(q => (q.coach || "").toLowerCase().includes(first.toLowerCase()) || new RegExp("\\b" + first + "\\b", "i").test(q.quote || ""));
+    const green = Object.values(c.days || {}).filter(v => v === "G").length;
+    return { name: c.name, hrs, pay, perHr: hrs ? pay / (hrs * 4.33) : null, busy: sh ? busy / sh : null, fb: fb.length, fbq: fb[0]?.pull_quote || fb[0]?.quote || "", green };
+  });
+  table("#sc-coaches", rows, [
+    { k:"name", l:"Coach", f: r2 => `<b>${esc(r2.name)}</b><br><span class="dim">${r2.green} day${r2.green === 1 ? "" : "s"} marked "wants to work"</span>`, cls:"name" },
+    { k:"hrs", l:"Usual hrs / wk", n:true, f: r2 => r2.hrs ? r2.hrs.toFixed(0) : '<span class="dim">fill-in</span>' },
+    { k:"pay", l:"Pay / mo", n:true, f: r2 => r2.pay ? fmt$(r2.pay) : '<span class="dim">·</span>' },
+    { k:"perHr", l:"Per shift hour", n:true, f: r2 => r2.perHr ? fmt$(r2.perHr) : '<span class="dim">·</span>' },
+    { k:"busy", l:"Busy", n:true, f: r2 => r2.busy == null ? '<span class="dim">·</span>' : `<span class="chip ${r2.busy >= .8 ? "ok" : r2.busy >= .5 ? "mute" : "warn"}">${Math.round(r2.busy * 100)}%</span>` },
+    { k:"fb", l:"Family feedback", n:true, f: r2 => r2.fb ? `<b>${r2.fb}</b> mention${r2.fb > 1 ? "s" : ""}${r2.fbq ? `<br><span class="dim">"${esc(String(r2.fbq).slice(0, 110))}"</span>` : ""}` : '<span class="dim">none yet</span>' },
+  ], { sort:"hrs", dir:-1 });
+}
+
+// ---------------- FUNNEL
+function renderFunnel(){
+  const bd = D.businessDaily || [];
+  const wk = (d) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0,10); };
+  const agg = (by) => { const o = {}; bd.forEach(r => { const k = by === "month" ? r.day.slice(0,7) + "-01" : wk(r.day); const a = (o[k] ||= { k, leads:0, texts:0, replied:0, trials:0, joined:0, back:0, left:0, spend:0 });
+    a.leads += num(r.new_leads); a.texts += num(r.first_texts_sent); a.replied += num(r.leads_replied); a.trials += num(r.trials_paid); a.joined += num(r.new_members); a.back += num(r.returning_members); a.left += num(r.churned_members); a.spend += num(r.ad_spend); }); return Object.values(o).sort((a,b) => a.k < b.k ? -1 : 1); };
+  const last = (n) => bd.filter(r => r.day >= addDays(todayStr, -n));
+  const L30 = last(30), s30 = (k) => sum(L30, k);
+  const tr90 = (D.trials || []).filter(t => t.trial_date >= addDays(todayStr, -120) && t.trial_date < addDays(todayStr, -21));
+  $("#fn-kpis").innerHTML = kpiHtml([
+    ["Leads, 30 days", fmtN(s30("new_leads")), `${fmtN(s30("leads_replied"))} replied`],
+    ["Trials, 30 days", fmtN(s30("trials_paid")), `${pct(s30("trials_paid"), s30("new_leads"))} of leads`],
+    ["New families, 30 days", fmtN(s30("new_members") + s30("returning_members")), `${fmtN(s30("returning_members"))} came back`],
+    ["Trial → member", pct(tr90.filter(t => t.joined).length, tr90.length), "trials 3 weeks to 4 months old"],
+    ["Ad spend, 30 days", fmt$(s30("ad_spend")), s30("new_leads") ? `${fmt$(s30("ad_spend") / Math.max(1, s30("new_leads")))} per lead (all leads)` : ""],
+    ["Cancelled, 30 days", fmtN(s30("churned_members")), "families whose membership ended"],
+  ]);
+  let by = "month";
+  const draw = () => {
+    const rows = agg(by).slice(by === "month" ? -13 : -26);
+    chart("c-fn", { data:{ labels: rows.map(r => by === "month" ? mLabel(r.k) : dLabel(r.k)), datasets:[
+      { type:"bar", label:"Leads", data: rows.map(r => r.leads), backgroundColor: cssVar("--track"), borderColor: cssVar("--rule"), yAxisID:"y" },
+      { type:"line", label:"Trials", data: rows.map(r => r.trials), borderColor: cssVar("--s2"), backgroundColor: cssVar("--s2"), tension:.25, yAxisID:"y1" },
+      { type:"line", label:"New families", data: rows.map(r => r.joined + r.back), borderColor: cssVar("--accent"), backgroundColor: cssVar("--accent"), tension:.25, yAxisID:"y1" } ]},
+      options:{ scales:{ x:{ grid:{display:false} }, y:{ grid:{ color: cssVar("--rule-soft") }, title:{display:true,text:"leads"} }, y1:{ position:"right", grid:{ drawOnChartArea:false }, beginAtZero:true, title:{display:true,text:"trials / families"} } } } });
+    table("#fn-table", [...rows].reverse(), [
+      { k:"k", l: by === "month" ? "Month" : "Week of", f: r => `<b>${by === "month" ? mLabel(r.k) : dLabel(r.k)}</b>` },
+      { k:"leads", l:"Leads", n:true }, { k:"texts", l:"First texts", n:true },
+      { k:"replied", l:"Replied", n:true, f: r => `${r.replied} <span class="dim">${pct(r.replied, r.leads)}</span>` },
+      { k:"trials", l:"Trials", n:true, f: r => `${r.trials} <span class="dim">${pct(r.trials, r.leads)}</span>` },
+      { k:"joined", l:"New", n:true }, { k:"back", l:"Came back", n:true }, { k:"left", l:"Left", n:true },
+      { k:"spend", l:"Ad spend", n:true, f: r => fmt$(r.spend) },
+    ], { sort:"k", dir:-1 });
+  };
+  seg("#fn-by", (ds) => { by = ds.b; draw(); }); draw();
+  const since = addDays(todayStr, -365);
+  const src = {};
+  (D.leadsMonthly || []).filter(r => r.month >= since.slice(0,7) + "-01").forEach(r => { const k = r.lead_type || "unknown"; (src[k] ||= { k, leads:0, trials:0, fams:0 }).leads += num(r.leads); });
+  (D.trials || []).filter(t => t.trial_date >= since).forEach(t => { const k = t.lead_type || "unknown"; (src[k] ||= { k, leads:0, trials:0, fams:0 }).trials++; });
+  D.members.filter(m => m.first_joined && m.first_joined >= since).forEach(m => { const k = m.lead_type || "unknown"; (src[k] ||= { k, leads:0, trials:0, fams:0 }).fams++; });
+  table("#fn-src", Object.values(src), [
+    { k:"k", l:"Came from", f: r => `<b>${esc(r.k)}</b>` },
+    { k:"leads", l:"Leads", n:true }, { k:"trials", l:"Trials", n:true },
+    { k:"fams", l:"New families", n:true },
+    { k:"rate", l:"Lead → family", n:true, v: r => r.leads ? r.fams / r.leads : null, f: r => r.leads ? pct(r.fams, r.leads) : '<span class="dim">·</span>' },
+  ], { sort:"fams", dir:-1 });
+}
+
+// ---------------- GOALS (per facility)
+function facilityMonths(n){
+  const ms = monthsBack(n), lm = D.locationMonthly || [], ops = outByMonth(false);
+  return ms.map(m => {
+    const row = (loc) => lm.find(r => r.month === m && r.location === loc) || {};
+    const N = row("Nashville"), Fr = row("Franklin"), cashN = num(N.cash), cashF = num(Fr.cash), cashT = cashN + cashF;
+    const tx = D.transactions.filter(t => t.txn_date.slice(0,7) + "-01" === m && !OWNER_CATS.has(categoryOfTx(t)) && !/build-out/i.test(categoryOfTx(t)));
+    const dF = sum(tx.filter(t => /franklin/i.test(t.account_name || "")), "amount"), dN = sum(tx.filter(t => /nashville/i.test(t.account_name || "")), "amount");
+    const shared = Math.max(0, tot(ops[m]) - dF - dN), shF = cashT ? cashF / cashT : 0;
+    return { month: m, booked: lastFull(14).includes(m),
+      N: { fams: num(N.new_families), ms: num(N.memberships_end), cash: cashN, profit: cashN - dN - shared * (1 - shF) },
+      F: { fams: num(Fr.new_families), ms: num(Fr.memberships_end), cash: cashF, profit: cashF - dF - shared * shF } };
+  });
+}
+function renderGoals(live){
+  const g = D.settings.goals || (D.settings.goals = {});
+  const fld = (k, lbl, step) => `<label class="chip mute" style="padding:7px 10px">${lbl} <input type="number" step="${step}" data-g="${k}" value="${g[k] ?? ""}" placeholder="target" style="width:84px;margin-left:6px;text-align:right"></label>`;
+  $("#gl-inputs").innerHTML = fld("new_Nashville", "New families / mo, Nashville", 1) + fld("new_Franklin", "New families / mo, Franklin", 1) +
+    fld("profit_Nashville", "Profit / mo, Nashville $", 500) + fld("profit_Franklin", "Profit / mo, Franklin $", 500) + fld("members_total", "Total memberships", 5);
+  document.querySelectorAll("#gl-inputs input").forEach(el => el.onchange = () => { g[el.dataset.g] = el.value === "" ? null : Number(el.value); renderGoals(live);
+    api("POST", { action:"setting", key:"goals", value: g }).catch(e => alert("Couldn't save: " + e.message)); });
+  const F = forecast(scenariosOn()), avgNet = F.length > 1 ? sum(F.slice(1), "net") / (F.length - 1) : 0;
+  const perMs = totalMs(live) ? sum(live, "monthly_value") / totalMs(live) : 0;
+  $("#gl-suggest").innerHTML = avgNet < 0 && perMs ? `To stop the forecast's average loss of <b>${fmt$(-avgNet)}/mo</b> you need about <b>${Math.ceil(-avgNet / (perMs * 0.75))} more memberships</b> than today (at ${fmt$(perMs)}/mo each, after ~25% coaching and fees), on top of replacing the ones that leave.` : "The forecast has cash growing: set targets to push past it.";
+  const FM = facilityMonths(7), cur = FM[FM.length - 1], lastB = [...FM].reverse().find(r => r.booked && r.month < curMonth) || FM[FM.length - 2];
+  const dom = +todayStr.slice(8,10), dim = new Date(+todayStr.slice(0,4), +todayStr.slice(5,7), 0).getDate(), pace = dom / dim;
+  const vs = (v, t, isPace) => t == null || t === "" ? "" : `of ${fmtN(t)} target · ${v >= (isPace ? t * pace : t) ? "on pace" : "behind"}`;
+  const cls = (v, t, isPace) => t == null || t === "" ? "" : v >= (isPace ? t * pace : t) ? "good" : "warn";
+  $("#gl-kpis").innerHTML = kpiHtml([
+    ["New families, Nashville", fmtN(cur.N.fams), (vs(cur.N.fams, g.new_Nashville, true) || "this month"), cls(cur.N.fams, g.new_Nashville, true)],
+    ["New families, Franklin", fmtN(cur.F.fams), (vs(cur.F.fams, g.new_Franklin, true) || "this month"), cls(cur.F.fams, g.new_Franklin, true)],
+    ["Total memberships", fmtN(totalMs(live)), vs(totalMs(live), g.members_total) || "right now", cls(totalMs(live), g.members_total)],
+    ["Profit, Nashville", fmt$(lastB.N.profit), `${mLabel(lastB.month)} · ` + (g.profit_Nashville != null ? `target ${fmt$(g.profit_Nashville)}` : "before owner pay"), cls(lastB.N.profit, g.profit_Nashville)],
+    ["Profit, Franklin", fmt$(lastB.F.profit), `${mLabel(lastB.month)} · ` + (g.profit_Franklin != null ? `target ${fmt$(g.profit_Franklin)}` : "before owner pay"), cls(lastB.F.profit, g.profit_Franklin)],
+  ]);
+  table("#gl-table", [...FM].reverse(), [
+    { k:"month", l:"Month", f: r => `<b>${mLabel(r.month)}</b>${r.month === curMonth ? ' <span class="dim">so far</span>' : !r.booked ? ' <span class="chip warn">est</span>' : ""}` },
+    { k:"nf", l:"New · Nashville", n:true, v: r => r.N.fams, f: r => r.N.fams },
+    { k:"ff", l:"New · Franklin", n:true, v: r => r.F.fams, f: r => r.F.fams },
+    { k:"nm", l:"Memberships · Nash.", n:true, v: r => r.N.ms, f: r => r.N.ms },
+    { k:"fm", l:"Memberships · Frank.", n:true, v: r => r.F.ms, f: r => r.F.ms },
+    { k:"np", l:"Profit · Nashville", n:true, v: r => r.N.profit, f: r => `<span style="color:${r.N.profit >= 0 ? cssVar("--accent-ink") : cssVar("--crit")}">${fmt$(r.N.profit)}</span>` },
+    { k:"fp", l:"Profit · Franklin", n:true, v: r => r.F.profit, f: r => `<span style="color:${r.F.profit >= 0 ? cssVar("--accent-ink") : cssVar("--crit")}">${fmt$(r.F.profit)}</span>` },
+  ], { sort:"month", dir:-1 });
+}
+
+// ---------------- FRANKLIN
+function renderFranklin(live){
+  const fr = live.filter(m => m.location === "Franklin"), founders = live.filter(m => /franklin founding/i.test(m.plan_name || "") || /franklin founding/i.test(m.plans || ""));
+  const rent = num((D.events.find(e => /^franklin rent$/i.test(e.name || "")) || {}).amount) || 6000;
+  const mrr = sum(fr, "monthly_value"), per = totalMs(fr) ? mrr / totalMs(fr) : 0;
+  const bk14 = liveBk().filter(b => b.location === "South" && b.day >= todayStr && b.day < addDays(todayStr, 14));
+  $("#fr-kpis").innerHTML = kpiHtml([
+    ["Founding members", fmtN(totalMs(founders)), `of 50 goal · ${fmt$(sum(founders, "monthly_value"))}/mo`, totalMs(founders) >= 50 ? "good" : "warn"],
+    ["Franklin memberships", fmtN(totalMs(fr)), `${fr.length} families`],
+    ["Franklin MRR", fmt$(mrr), `avg ${fmt$(per)} / membership`],
+    ["Rent covered", pct(mrr, rent), `${fmt$(rent)}/mo rent · need ${per ? Math.ceil(rent / per) : "?"} memberships for rent alone`, mrr >= rent ? "good" : "warn"],
+    ["Sessions next 14 days", fmtN(bk14.length), "booked at Franklin (South) in CoachIQ"],
+  ]);
+  const ms = monthsBack(13), lm = D.locationMonthly || [];
+  const v = (m, loc) => num((lm.find(r => r.month === m && r.location === loc) || {}).memberships_end);
+  chart("c-fr", { data:{ labels: ms.map(mLabel), datasets:[
+    { type:"bar", label:"Nashville", data: ms.map(m => v(m, "Nashville")), backgroundColor: cssVar("--track"), borderColor: cssVar("--rule"), stack:"s" },
+    { type:"bar", label:"Franklin", data: ms.map(m => v(m, "Franklin")), backgroundColor: cssVar("--accent"), stack:"s" } ]},
+    options:{ scales:{ x:{ stacked:true, grid:{display:false} }, y:{ stacked:true, grid:{ color: cssVar("--rule-soft") } } } } });
+  const bo = D.transactions.filter(t => /build-out/i.test(categoryOfTx(t)));
+  const byAcct = {}; bo.forEach(t => byAcct[t.account_name] = (byAcct[t.account_name] || 0) + num(t.amount));
+  $("#fr-build").innerHTML = `<div class="bars">${Object.entries(byAcct).sort((a,b) => b[1]-a[1]).map(([k,x]) => bar(esc(k), x, sum(bo, "amount"), `<b>${fmt$(x)}</b>`)).join("")}</div>
+    <p class="hint" style="margin-top:8px">Total ${fmt$(sum(bo, "amount"))} since ${dLabel(bo.map(t => t.txn_date).sort()[0])}. The November turf order covers both facilities (it's half of that invoice). Build-out is paid from the SBA loan.</p>`;
+  table("#fr-fams", fr, [
+    { k:"name", l:"Family", f: r => who(r) + (r.players ? `<br><span class="dim">⚽ ${esc(r.players)}</span>` : ""), cls:"name" },
+    { k:"plan_name", l:"Plan", f: r => `${plan(r.plan_name)}<br><span class="dim">${r.term_months}-mo · ${r.cadence}</span>` },
+    { k:"first_joined", l:"Joined", f: r => dLabel(r.first_joined) },
+    { k:"monthly_value", l:"Monthly", n:true, f: r => fmt$(r.monthly_value) },
+    { k:"sessions_30d", l:"Sessions", n:true, f: sessCell },
+    { k:"lead_type", l:"Came from", f: src },
+  ], { sort:"first_joined", dir:-1, empty:"No Franklin families yet." });
+}
+
+// ---------------- REPUTATION
+function renderReputation(){
+  const U = D.unanswered || [], T = D.testimonials || [];
+  const t30 = T.filter(q => q.date_added >= addDays(todayStr, -30)), t90 = T.filter(q => q.date_added >= addDays(todayStr, -90));
+  $("#rp-kpis").innerHTML = kpiHtml([
+    ["Waiting on a reply", fmtN(U.length), `${U.filter(m => m.urgent).length} urgent · yesterday or earlier`, U.filter(m => m.urgent).length ? "bad" : U.length ? "warn" : "good"],
+    ["Kind words, 30 days", fmtN(t30.length), `${fmtN(t90.length)} in 90 days`],
+    ["Average quote score", T.length ? (sum(T, "score") / T.length).toFixed(1) : "—", "how strong the quotes are (1-5)"],
+    ["Cleared to use publicly", fmtN(T.filter(q => /granted|yes|ok/i.test(q.permission_status || "")).length), `${fmtN(T.filter(q => /not_asked/i.test(q.permission_status || "")).length)} not asked yet`],
+  ]);
+  $("#rp-msgs").innerHTML = listHtml(U.map(m => `${m.urgent ? '<span class="chip bad">urgent</span> ' : ""}${m.is_new ? '<span class="chip warn">new</span> ' : ""}<b>${esc(m.family)}</b> <span class="dim">${esc(m.channel)} · ${dLabel(m.at)}</span><br>${esc(m.summary)}`), "Nothing waiting. 👍");
+  $("#rp-quotes").innerHTML = [...T].sort((a,b) => num(b.score) - num(a.score) || (a.date_added < b.date_added ? 1 : -1)).slice(0, 30).map(q =>
+    `<div style="border-left:3px solid var(--accent);padding:2px 10px"><div>"${esc(q.pull_quote || q.quote)}"</div><div class="dim" style="font-size:12px">${esc(q.parent_name || "")}${q.child_name ? " · " + esc(q.child_name) : ""}${q.coach ? " · about " + esc(q.coach) : ""} · ${dLabel(q.date_added)} · score ${q.score ?? "?"}</div></div>`).join("") || '<p class="hint">No quotes yet.</p>';
 }
 
 // ---------------------------------------------------------------- start
